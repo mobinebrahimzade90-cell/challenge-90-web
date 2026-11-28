@@ -1236,10 +1236,10 @@ function c90FormatClassLabel(className){
  const digits=String(className||"").trim()
   .replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
   .replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
- const match=digits.match(/^(?:پایه\\s*)?(10|11|12|دهم|یازدهم|دوازدهم)\\s*[-–—]\\s*(.+)$/);
+ const match=digits.match(/^(?:پایه\s*)?(10|11|12|دهم|یازدهم|دوازدهم)\s*[-–—]\s*(.+)$/);
  if(!match)return "";
  const grade={"10":"دهم","11":"یازدهم","12":"دوازدهم","دهم":"دهم","یازدهم":"یازدهم","دوازدهم":"دوازدهم"}[match[1]];
- const major=match[2].trim().replace(/\\s+/g," ");
+ const major=match[2].trim().replace(/\s+/g," ");
  return grade&&major?grade+" – "+major:"";
 }
 function c90CalculateClassRanking(sourceRows){
@@ -1255,7 +1255,7 @@ function c90CalculateClassRanking(sourceRows){
   const memberScoreSum=members*memberScoreAverage;
   return {...x,__c90Members:members,__c90DailyRate:dailyRate,__c90SuccessRate:successRate,__c90MemberScoreSum:memberScoreSum,__c90Label:c90FormatClassLabel(x&&x.class_name)};
  }).filter(x=>x.__c90Members>0&&x.__c90Label);
- const K=c90GetStandardClassSize(rows);
+ const K=c90GetStandardClassSize(sourceRows);
  return rows.map(x=>{
   const denominator=Math.max(x.__c90Members,K);
   const raw=denominator>0?x.__c90MemberScoreSum/denominator:0;
@@ -1307,7 +1307,8 @@ function renderRankingContent(mode=c90RankingTab){
   const row=document.createElement("div");
   row.className="rk"+(rank<=3?" r"+rank:"")+(x.is_my_class||x.is_me?" me":"");
   const score=classMode?(+x.ranking_score||0):(+x.points||0);
-  const scoreText=classMode?Number(score).toLocaleString("fa-IR",{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false}):fa(score);\n  row.innerHTML="<u>"+fa(rank)+"</u><span class=\"rk-medal-slot\"></span><span class=\"rk-name\"></span><em>"+scoreText+"</em>";
+  const scoreText=classMode?Number(score).toLocaleString("fa-IR",{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false}):fa(score);
+  row.innerHTML="<u>"+fa(rank)+"</u><span class=\"rk-medal-slot\"></span><span class=\"rk-name\"></span><em>"+scoreText+"</em>";
   row.querySelector(".rk-name").textContent=classMode?x.__c90Label:(x.display_name||x.username)+(x.is_me?" (تو)":"");
   const level=C90_RANK_LEVELS.reduce((best,item)=>score>=item.min?item:best,null)||{key:"starter",name:"تازه‌وارد",tone:"starter"};
   const badge=document.createElement("span");badge.className="rank-inline-badge";badge.title=level.name;badge.innerHTML=c90RankIcon(level,30);row.querySelector(".rk-medal-slot").appendChild(badge);
