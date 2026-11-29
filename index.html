@@ -431,6 +431,66 @@ button:focus-visible{box-shadow:0 0 0 2px var(--gold)}
 /* Ranking tabs retain their original appearance and behavior. */
 </style>
 
+<style id="c90-admin-users-upgrade">
+#C90_ADMIN .admin-filterbar{display:grid;grid-template-columns:1fr 1.4fr;gap:9px;padding:12px;border:1px solid #59414a;border-radius:14px;background:linear-gradient(145deg,#24181d,#110d0f);margin:14px 0}
+#C90_ADMIN .admin-filterbar label{display:block;color:#e8c77d;font-size:.78rem;font-weight:700;min-width:0}
+#C90_ADMIN .admin-filterbar select{display:block;width:100%;margin-top:6px;min-width:0;padding:10px 9px;border-radius:10px;border:1px solid #6a4e32;background:#0d090b;color:#f8ebd1;font:inherit;font-size:.84rem}
+#C90_ADMIN .admin-filter-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#c9b9ae;font-size:.78rem}
+#C90_ADMIN #c90AdminClear{border:1px solid #715b3b;border-radius:9px;background:#302329;color:#f3d38c;padding:7px 11px;font:inherit;font-size:.76rem}
+#C90_ADMIN .userrow{align-items:flex-start}
+#C90_ADMIN .user-label{direction:auto;text-align:start;unicode-bidi:plaintext;overflow-wrap:anywhere;line-height:1.55;padding-top:2px}
+#C90_ADMIN .user-alias{direction:ltr;text-align:right;unicode-bidi:plaintext;overflow-wrap:anywhere}
+#C90_ADMIN .user-meta-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+#C90_ADMIN .user-meta-badge{display:inline-flex;align-items:center;max-width:100%;padding:3px 8px;border-radius:999px;font-size:.68rem;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+#C90_ADMIN .user-meta-badge.grade{background:#3a2c17;color:#f5d17c;border:1px solid #80652f}
+#C90_ADMIN .user-meta-badge.class{background:#202d31;color:#b8dce2;border:1px solid #42616a}
+#C90_ADMIN .user-actions{gap:5px}
+#C90_ADMIN .user-edit,#C90_ADMIN .user-delete{width:32px;height:32px;flex-basis:32px;border-radius:9px}
+#C90_ADMIN .user-edit svg,#C90_ADMIN .user-delete svg{width:15px;height:15px}
+#C90_ADMIN .admin-profile-field{display:grid;grid-template-columns:1fr auto;gap:5px 10px;padding:10px 0;border-bottom:1px solid #34262c;align-items:center}
+#C90_ADMIN .admin-profile-field:last-of-type{border-bottom:0}
+#C90_ADMIN .admin-profile-field-head{grid-column:1/-1;color:#c6a86e;font-size:.75rem;font-weight:800}
+#C90_ADMIN .admin-profile-field-value{min-width:0;color:#f4e9e2;font-size:.9rem;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start}
+#C90_ADMIN .admin-inline-edit{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border-radius:9px;background:#21191d;border:1px solid #66504b;color:#e9d8c8;font:inherit;font-size:.72rem}
+#C90_ADMIN .admin-inline-edit svg{width:16px;height:16px}
+#C90_ADMIN .admin-inline-edit.alias{color:#8ed8ee;border-color:#376c7a}
+#C90_ADMIN .admin-inline-edit.display{color:#a7e4c4;border-color:#39775c}
+#C90_ADMIN .admin-inline-edit.username{color:#ffb4c0;border-color:#874150}
+#C90_ADMIN .admin-inline-controls{grid-column:1/-1;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#C90_ADMIN .admin-inline-controls:empty{display:none}
+#C90_ADMIN .admin-inline-controls input{flex:1;min-width:120px}
+#C90_ADMIN .admin-inline-save,#C90_ADMIN .admin-inline-cancel{border:1px solid #80632e;border-radius:9px;padding:8px 11px;font:inherit;font-size:.78rem;background:#3b2d17;color:#f8d77f}
+#C90_ADMIN .admin-inline-cancel{background:#2b2024;border-color:#59434a;color:#e8d9d4}
+#C90_ADMIN .admin-school-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#C90_ADMIN .admin-school-grid select{min-width:0;width:100%;padding:10px;background:#100c0e;color:#f5e8d0;border:1px solid #49343b;border-radius:10px;font:inherit}
+#C90_ADMIN .admin-school-grid button{grid-column:1/-1}
+#C90_ADMIN .admin-section-title{margin:0 0 10px;color:#e8b339;font-size:.94rem}
+#C90_ADMIN .manual-score-summary{padding:10px 12px;border:1px solid #6a542f;border-radius:11px;background:#2b2116;color:#ffdc8c;font-weight:800;margin-bottom:10px}
+#C90_ADMIN .manual-score-form{display:grid;gap:8px}
+#C90_ADMIN .manual-score-quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#C90_ADMIN .manual-score-quick button{min-width:0;padding:9px 2px;border-radius:9px;font:inherit;font-weight:800;font-size:.8rem;border:1px solid}
+#C90_ADMIN .manual-score-quick .manual-positive{background:#193329;color:#a8e8c6;border-color:#39795b}
+#C90_ADMIN .manual-score-quick .manual-negative{background:#3b1d25;color:#ffb4bd;border-color:#87404d}
+#C90_ADMIN .manual-score-custom{display:flex;gap:7px}
+#C90_ADMIN .manual-score-custom input{min-width:0;flex:1}
+#C90_ADMIN .manual-history-title{color:#d8b979;font-size:.78rem;font-weight:800;margin:14px 0 6px}
+#C90_ADMIN .manual-score-item{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #33252b}
+#C90_ADMIN .manual-score-info{display:grid;gap:3px;flex:1;min-width:0}
+#C90_ADMIN .manual-score-info b{font-size:.92rem}
+#C90_ADMIN .manual-score-info b.positive{color:#9fe0b8}
+#C90_ADMIN .manual-score-info b.negative{color:#ff9da5}
+#C90_ADMIN .manual-score-info span{font-size:.8rem;overflow-wrap:anywhere;color:#eee0d8}
+#C90_ADMIN .manual-score-info small{font-size:.68rem;color:#a99791}
+#C90_ADMIN .manual-score-delete{padding:6px 9px;border-radius:8px;border:1px solid #87404d;background:#3b1d25;color:#ffb4bd;font:inherit;font-size:.72rem}
+#C90_ADMIN .manual-score-error{margin-top:8px;color:#ffb4bd;font-size:.76rem;overflow-wrap:anywhere}
+@media(max-width:420px){
+ #C90_ADMIN .admin-filterbar{grid-template-columns:1fr 1fr;padding:9px}
+ #C90_ADMIN .userrow{gap:7px;padding:11px 9px}
+ #C90_ADMIN .user-actions{gap:4px}
+ #C90_ADMIN .admin-inline-edit span{display:none}
+ #C90_ADMIN .manual-score-quick button{font-size:.72rem}
+}
+</style>
 </head>
 <body>
 <div id="pg1">
@@ -2334,9 +2394,136 @@ function renderAdminViewer(){
  page.classList.add("admin-view-enter");
  root.append(page);
 }
+function c90AdminFieldEditor(root,u,{key,label,kind="text",icon,color,placeholder=""}){
+ const wrap=adminText("div","admin-profile-field "+kind,"");
+ const head=adminText("div","admin-profile-field-head",label);
+ const value=adminText("div","admin-profile-field-value",key==="username"?"@"+(u.username||"ثبت نشده"):(u[key]||"ثبت نشده"));
+ value.dir=key==="username"?"ltr":"auto";
+ const edit=adminText("button","admin-inline-edit "+color,"ویرایش");
+ edit.type="button";edit.setAttribute("aria-label","ویرایش "+label);
+ edit.innerHTML=icon+"<span>ویرایش</span>";
+ const controls=adminText("div","admin-inline-controls","");
+ edit.onclick=()=>{
+  value.hidden=true;edit.hidden=true;
+  const input=document.createElement("input");input.type="text";input.value=u[key]||"";input.placeholder=placeholder||label;input.maxLength=key==="username"?30:40;input.dir=key==="username"?"ltr":"auto";
+  const save=adminText("button","admin-inline-save","✓ ذخیره"),cancel=adminText("button","admin-inline-cancel","✕ لغو");
+  controls.append(input,save,cancel);input.focus();input.select();
+  cancel.onclick=()=>{controls.innerHTML="";value.hidden=false;edit.hidden=false};
+  save.onclick=async()=>{
+   const next=input.value.trim();
+   if(key==="username"&&!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(next.toLowerCase())){c90AdminToast("نام کاربری باید ۳ تا ۳۰ نویسه معتبر باشد.","error");return}
+   if(key==="display_name"&&!next){c90AdminToast("نام نمایشی اصلی نمی‌تواند خالی باشد.","error");return}
+   if(next===String(u[key]||"")){cancel.click();return}
+   save.disabled=true;
+   try{
+    if(key==="admin_alias"){
+     await request("/rest/v1/rpc/admin_set_user_alias",{method:"POST",headers:authHeaders(),body:JSON.stringify({p_target_user_id:u.user_id,p_alias:next})});
+     u.admin_alias=next||null;
+    }else if(key==="display_name"){
+     await request("/rest/v1/rpc/admin_set_user_display_name",{method:"POST",headers:authHeaders(),body:JSON.stringify({p_target_user_id:u.user_id,p_display_name:next})});
+     u.display_name=next;
+    }else{
+     const username=next.toLowerCase();
+     await request("/functions/v1/admin-change-username",{method:"POST",headers:authHeaders(),body:JSON.stringify({user_id:u.user_id,new_username:username})});
+     u.username=username;u.admin_alias=null;
+    }
+    value.textContent=key==="username"?"@"+u.username:(u[key]||"ثبت نشده");
+    controls.innerHTML="";value.hidden=false;edit.hidden=false;
+    drawUsers();c90AdminToast(label+" با موفقیت به‌روزرسانی شد.");
+   }catch(e){save.disabled=false;c90AdminToast("ذخیره تغییر انجام نشد: "+e.message,"error")}
+  };
+ };
+ wrap.append(head,value,edit,controls);root.append(wrap);
+}
+function renderAdminProfileFields(u,root){
+ root.innerHTML="";
+ root.append(adminText("h3","admin-section-title","اطلاعات و مشخصات کاربر"));
+ const iconTag='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>';
+ const iconUser='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.5 3-5.5 7-5.5s6.5 2 7 5.5"/></svg>';
+ const iconAt='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M16 12a4 4 0 1 1-1.1-2.7v3.2c0 1.5 2.5 1.5 2.5-.5"/></svg>';
+ c90AdminFieldEditor(root,u,{key:"admin_alias",label:"نام نمایشی مدیریتی",icon:iconTag,color:"alias",placeholder:"نامی که فقط در پنل مدیریت دیده می‌شود"});
+ c90AdminFieldEditor(root,u,{key:"display_name",label:"نام نمایشی اصلی",icon:iconUser,color:"display",placeholder:"نام نمایشی کاربر"});
+ c90AdminFieldEditor(root,u,{key:"username",label:"نام کاربری اصلی",kind:"username",icon:iconAt,color:"username",placeholder:"username"});
+ const school=adminText("div","admin-school-editor","");
+ school.append(adminText("div","admin-profile-field-head","پایه و کلاس"));
+ const grid=adminText("div","admin-school-grid","");
+ const grade=document.createElement("select");
+ [["10","دهم"],["11","یازدهم"],["12","دوازدهم"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;grade.append(o)});
+ grade.value=String(u.grade||"");
+ const major=document.createElement("select");
+ [["کامپیوتر","کامپیوتر"],["معماری","معماری"],["گرافیک","گرافیک"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;major.append(o)});
+ major.value=String(u.major||"");
+ const save=adminText("button","admin-inline-save","ذخیره پایه و کلاس");
+ save.onclick=async()=>{
+  const g=Number(grade.value),m=major.value;
+  if(![10,11,12].includes(g)||!["کامپیوتر","معماری","گرافیک"].includes(m)){c90AdminToast("پایه و کلاس را انتخاب کن.","error");return}
+  save.disabled=true;
+  const cn="پایه "+g+" - "+m;
+  try{
+   await request("/rest/v1/profiles?user_id=eq."+encodeURIComponent(u.user_id),{method:"PATCH",headers:{...authHeaders(),Prefer:"return=representation"},body:JSON.stringify({grade:g,major:m,class_name:cn})});
+   u.grade=g;u.major=m;u.class_name=cn;drawUsers();c90AdminToast("پایه و کلاس کاربر ذخیره شد.");
+  }catch(e){save.disabled=false;c90AdminToast("ذخیره پایه و کلاس ناموفق بود: "+e.message,"error")}
+ };
+ grid.append(grade,major,save);school.append(grid);root.append(school);
+}
+async function loadAdminManualScores(u,root){
+ root.innerHTML="";
+ root.append(adminText("h3","admin-section-title","امتیاز دستی"));
+ const summary=adminText("div","manual-score-summary","در حال دریافت مجموع امتیاز…");
+ root.append(summary);
+ const form=adminText("div","manual-score-form","");
+ const reason=document.createElement("input");reason.type="text";reason.maxLength=240;reason.placeholder="دلیل / توضیح (اختیاری)";
+ const quick=adminText("div","manual-score-quick","");
+ const add=async delta=>{
+  if(!Number.isSafeInteger(delta)||delta===0){c90AdminToast("مقدار امتیاز معتبر نیست.","error");return}
+  const buttons=[...quick.querySelectorAll("button")];buttons.forEach(b=>b.disabled=true);
+  try{
+   await request("/rest/v1/manual_score_logs",{method:"POST",headers:{...authHeaders(),Prefer:"return=representation"},body:JSON.stringify({user_id:u.user_id,points_delta:delta,reason:reason.value.trim()||null})});
+   reason.value="";await loadAdminManualScores(u,root);c90AdminToast("امتیاز دستی ثبت شد.");
+  }catch(e){buttons.forEach(b=>b.disabled=false);c90AdminToast("ثبت امتیاز انجام نشد: "+e.message,"error")}
+ };
+ [[5,"+۵"],[10,"+۱۰"],[50,"+۵۰"],[-5,"−۵"],[-10,"−۱۰"]].forEach(([v,l])=>{const b=adminText("button",v>0?"manual-positive":"manual-negative",l);b.type="button";b.onclick=()=>add(v);quick.append(b)});
+ const customRow=adminText("div","manual-score-custom","");
+ const amount=document.createElement("input");amount.type="number";amount.step="1";amount.inputMode="numeric";amount.placeholder="مقدار دلخواه ±";
+ const custom=adminText("button","admin-inline-save","ثبت مقدار");
+ custom.onclick=()=>{const v=Number(amount.value);if(!Number.isSafeInteger(v)||v===0){c90AdminToast("یک عدد صحیح غیرصفر وارد کن.","error");return}add(v);amount.value=""};
+ customRow.append(amount,custom);form.append(quick,reason,customRow);root.append(form);
+ const historyBox=adminText("div","manual-score-history","");
+ root.append(historyBox);
+ try{
+  const [totalRows,logs]=await Promise.all([
+   request("/rest/v1/manual_score_totals?select=manual_points&user_id=eq."+encodeURIComponent(u.user_id),{headers:authHeaders()}),
+   request("/rest/v1/manual_score_logs?select=id,points_delta,reason,created_at&user_id=eq."+encodeURIComponent(u.user_id)+"&order=created_at.desc&limit=10",{headers:authHeaders()})
+  ]);
+  const total=Number(totalRows[0]&&totalRows[0].manual_points||0);
+  summary.textContent="مجموع امتیاز دستی: "+fa(total);
+  historyBox.innerHTML="";historyBox.append(adminText("div","manual-history-title","تاریخچه اخیر"));
+  if(!logs.length)historyBox.append(adminText("div","adminmuted","هنوز امتیاز دستی ثبت نشده است."));
+  logs.forEach(log=>{
+   const item=adminText("div","manual-score-item","");
+   const info=adminText("div","manual-score-info","");
+   const amountText=(Number(log.points_delta)>0?"+":"")+fa(log.points_delta);
+   info.append(adminText("b",Number(log.points_delta)>=0?"positive":"negative",amountText),adminText("span","",log.reason||"بدون توضیح"),adminText("small","",new Date(log.created_at).toLocaleString("fa-IR")));
+   const del=adminText("button","manual-score-delete","حذف");del.type="button";
+   del.onclick=async()=>{
+    if(!confirm("این مورد از تاریخچه امتیاز دستی حذف شود؟"))return;
+    del.disabled=true;
+    try{await request("/rest/v1/manual_score_logs?id=eq."+encodeURIComponent(log.id),{method:"DELETE",headers:authHeaders()});await loadAdminManualScores(u,root);c90AdminToast("مورد امتیاز حذف شد.")}
+    catch(e){del.disabled=false;c90AdminToast("حذف امتیاز ناموفق بود: "+e.message,"error")}
+   };
+   item.append(info,del);historyBox.append(item);
+  });
+ }catch(e){
+  summary.textContent="برای فعال‌سازی امتیاز دستی، ابتدا SQL مربوط به manual_score_logs و manual_score_totals را در Supabase اجرا کن.";
+  historyBox.append(adminText("div","manual-score-error",e.message));
+  quick.querySelectorAll("button").forEach(b=>b.disabled=true);custom.disabled=true;
+ }
+}
 async function showUser(u,detail){
  viewedUser=u;viewedState=null;viewDay=1;viewHypDay=1;viewTab="challenge";adminView="circles";
- detail.innerHTML='<div class="adminmuted">در حال دریافت اطلاعات…</div><div id="c90AdminViewer" class="adminsection"></div><div id="c90DeviceTools" class="adminsection"></div>';
+ detail.innerHTML='<div id="c90AdminProfileFields" class="adminsection"></div><div id="c90ManualScore" class="adminsection"></div><div id="c90AdminViewer" class="adminsection"></div><div id="c90DeviceTools" class="adminsection"></div>';
+ renderAdminProfileFields(u,detail.querySelector("#c90AdminProfileFields"));
+ loadAdminManualScores(u,detail.querySelector("#c90ManualScore"));
  try{
   const a=await request("/rest/v1/daily_reports?select=payload,updated_at&user_id=eq."+encodeURIComponent(u.user_id)+"&order=updated_at.desc&limit=1",{headers:authHeaders()});
   viewedState=a.length?a[0].payload:null;renderAdminViewer();
@@ -2431,7 +2618,8 @@ window.addEventListener("popstate",e=>{
 });
 $("c90AdminSearch").oninput=drawUsers;
 $("c90AdminGrade").onchange=drawUsers;
-$("c90AdminMajor").onchange=drawUsers;
+$("c90AdminClass").onchange=drawUsers;
+$("c90AdminClear").onclick=()=>{$("c90AdminSearch").value="";$("c90AdminGrade").value="";$("c90AdminClass").value="";$("c90AdminSearchPop").classList.remove("open");drawUsers()};
 $("c90AdminSearchFab").onclick=ev=>{
  ev.preventDefault();ev.stopPropagation();
  const pop=$("c90AdminSearchPop");const opening=!pop.classList.contains("open");
