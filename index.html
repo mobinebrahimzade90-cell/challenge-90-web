@@ -516,6 +516,35 @@ button:focus-visible{box-shadow:0 0 0 2px var(--gold)}
 #C90_ADMIN .admin-profile-disclosure-body>.admin-section-title{display:none}
 #C90_ADMIN .user-edit-wrap{display:none!important}
 </style>
+<style id="c90-admin-remove-card-pencil-and-fix-chevron">
+/* Admin user cards: remove the card-level edit control completely */
+#C90_ADMIN .user-edit-wrap,
+#C90_ADMIN .user-edit,
+#C90_ADMIN .user-edit-menu{display:none!important}
+/* Replace the stretched text glyph with a compact, symmetric chevron */
+#C90_ADMIN .userrow:after{
+ content:""!important;
+ display:block!important;
+ box-sizing:border-box!important;
+ width:9px!important;
+ height:9px!important;
+ flex:0 0 9px!important;
+ margin-right:auto!important;
+ border:0!important;
+ border-right:2px solid #e8b339!important;
+ border-bottom:2px solid #e8b339!important;
+ border-radius:1px!important;
+ transform:rotate(45deg)!important;
+ transform-origin:center!important;
+ transition:transform .2s ease!important;
+ font-size:0!important;
+ line-height:0!important;
+}
+#C90_ADMIN .user-entry.open>.userrow:after{
+ transform:rotate(225deg)!important;
+}
+</style>
+
 </head>
 <body>
 <div id="pg1">
