@@ -506,6 +506,16 @@ button:focus-visible{box-shadow:0 0 0 2px var(--gold)}
 }
 </style>
 
+<style id="c90-admin-profile-disclosure">
+#C90_ADMIN .admin-profile-disclosure{border:1px solid #59414a;border-radius:15px;background:#100b0e;overflow:hidden}
+#C90_ADMIN .admin-profile-disclosure>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;color:#e8c77d;font-weight:800;font-size:1rem}
+#C90_ADMIN .admin-profile-disclosure>summary::-webkit-details-marker{display:none}
+#C90_ADMIN .admin-profile-disclosure>summary:after{content:"⌄";font-size:1.25rem;color:#d9b45e;transition:transform .2s ease}
+#C90_ADMIN .admin-profile-disclosure[open]>summary:after{transform:rotate(180deg)}
+#C90_ADMIN .admin-profile-disclosure-body{padding:0 14px 14px}
+#C90_ADMIN .admin-profile-disclosure-body>.admin-section-title{display:none}
+#C90_ADMIN .user-edit-wrap{display:none!important}
+</style>
 </head>
 <body>
 <div id="pg1">
@@ -1649,14 +1659,14 @@ function hideLoader(){const e=document.getElementById("c90Loading");if(e)e.class
   <div class="adminhead"><h2>پنل مدیریت</h2><button id="c90AdminClose">بستن</button></div>
   <div class="admin-filterbar" aria-label="فیلتر کاربران">
    <label>پایه<select id="c90AdminGrade"><option value="">همه پایه‌ها</option></select></label>
-   <label>کلاس<select id="c90AdminClass"><option value="">همه کلاس‌ها</option></select></label>
+   <label>رشته<select id="c90AdminMajor"><option value="">همه رشته‌ها</option></select></label>
    <div class="admin-filter-actions"><span id="c90AdminCount" aria-live="polite">۰ کاربر</span><button type="button" id="c90AdminClear">پاک کردن فیلتر</button></div>
   </div>
   <div id="c90AdminUsers" style="margin-top:12px"></div>
   <div id="c90AdminSearchPop" class="admin-search-pop">
    <label for="c90AdminSearch">جست‌وجوی کاربران و نام‌های دلخواه</label>
    <input id="c90AdminSearch" placeholder="نام، نام کاربری یا نام مستعار…">
-   <div class="admin-search-note">جست‌وجو همراه با فیلتر پایه و کلاس اعمال می‌شود.</div>
+   <div class="admin-search-note">جست‌وجو همراه با فیلتر پایه و رشته اعمال می‌شود.</div>
   </div>
   <button type="button" id="c90AdminSearchFab" class="admin-search-fab" aria-label="جست‌وجوی کاربران">
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
@@ -2200,27 +2210,27 @@ function c90AdminGradeLabel(value){
  return ({"10":"دهم","11":"یازدهم","12":"دوازدهم"})[String(value)]||String(value||"ثبت‌نشده");
 }
 function refreshAdminFilterOptions(){
- const gradeSelect=$("c90AdminGrade"),classSelect=$("c90AdminClass");
- const oldGrade=gradeSelect.value,oldClass=classSelect.value;
+ const gradeSelect=$("c90AdminGrade"),majorSelect=$("c90AdminMajor");
+ const oldGrade=gradeSelect.value,oldMajor=majorSelect.value;
  const grades=[...new Set(allUsers.map(x=>String(x.grade||"").trim()).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
- const classes=[...new Set(allUsers.map(c90AdminClassName).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fa"));
+ const majors=[...new Set(allUsers.map(x=>String(x.major||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fa"));
  gradeSelect.innerHTML='<option value="">همه پایه‌ها</option>';
  grades.forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=c90AdminGradeLabel(g);gradeSelect.append(o)});
- classSelect.innerHTML='<option value="">همه کلاس‌ها</option>';
- classes.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;classSelect.append(o)});
+ majorSelect.innerHTML='<option value="">همه رشته‌ها</option>';
+ majors.forEach(m=>{const o=document.createElement("option");o.value=m;o.textContent=m;majorSelect.append(o)});
  if(grades.includes(oldGrade))gradeSelect.value=oldGrade;
- if(classes.includes(oldClass))classSelect.value=oldClass;
+ if(majors.includes(oldMajor))majorSelect.value=oldMajor;
 }
 function drawUsers(){
  bindAdminEditDismiss();
  closeAllAdminEditMenus();
  refreshAdminFilterOptions();
  const q=$("c90AdminSearch").value.trim().toLocaleLowerCase("fa");
- const grade=$("c90AdminGrade").value,className=$("c90AdminClass").value;
+ const grade=$("c90AdminGrade").value,major=$("c90AdminMajor").value;
  const list=allUsers.filter(x=>
   (!q||[x.username,x.display_name,x.admin_alias,x.major,c90AdminClassName(x)].some(v=>(v||"").toLocaleLowerCase("fa").includes(q)))&&
   (!grade||String(x.grade||"")===grade)&&
-  (!className||c90AdminClassName(x)===className)
+  (!major||String(x.major||"")===major)
  );
  $("c90AdminUsers").innerHTML="";activeAdminDetail=null;
  list.forEach(x=>{
@@ -2476,13 +2486,19 @@ function c90AdminFieldEditor(root,u,{key,label,kind="text",icon,color,placeholde
 }
 function renderAdminProfileFields(u,root){
  root.innerHTML="";
- root.append(adminText("h3","admin-section-title","اطلاعات و مشخصات کاربر"));
+ const disclosure=document.createElement("details");
+ disclosure.className="admin-profile-disclosure";
+ const summary=document.createElement("summary");
+ summary.textContent="مشخصات کاربر";
+ const body=adminText("div","admin-profile-disclosure-body","");
+ disclosure.append(summary,body);
+ root.append(disclosure);
  const iconTag='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>';
  const iconUser='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.5 3-5.5 7-5.5s6.5 2 7 5.5"/></svg>';
  const iconAt='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M16 12a4 4 0 1 1-1.1-2.7v3.2c0 1.5 2.5 1.5 2.5-.5"/></svg>';
- c90AdminFieldEditor(root,u,{key:"admin_alias",label:"نام نمایشی مدیریتی",icon:iconTag,color:"alias",placeholder:"نامی که فقط در پنل مدیریت دیده می‌شود"});
- c90AdminFieldEditor(root,u,{key:"display_name",label:"نام نمایشی اصلی",icon:iconUser,color:"display",placeholder:"نام نمایشی کاربر"});
- c90AdminFieldEditor(root,u,{key:"username",label:"نام کاربری اصلی",kind:"username",icon:iconAt,color:"username",placeholder:"username"});
+ c90AdminFieldEditor(body,u,{key:"admin_alias",label:"نام نمایشی مدیریتی",icon:iconTag,color:"alias",placeholder:"نامی که فقط در پنل مدیریت دیده می‌شود"});
+ c90AdminFieldEditor(body,u,{key:"display_name",label:"نام نمایشی اصلی",icon:iconUser,color:"display",placeholder:"نام نمایشی کاربر"});
+ c90AdminFieldEditor(body,u,{key:"username",label:"نام کاربری اصلی",kind:"username",icon:iconAt,color:"username",placeholder:"username"});
  const school=adminText("div","admin-school-editor","");
  school.append(adminText("div","admin-profile-field-head","پایه و کلاس"));
  const grid=adminText("div","admin-school-grid","");
@@ -2503,7 +2519,7 @@ function renderAdminProfileFields(u,root){
    u.grade=g;u.major=m;u.class_name=cn;drawUsers();c90AdminToast("پایه و کلاس کاربر ذخیره شد.");
   }catch(e){save.disabled=false;c90AdminToast("ذخیره پایه و کلاس ناموفق بود: "+e.message,"error")}
  };
- grid.append(grade,major,save);school.append(grid);root.append(school);
+ grid.append(grade,major,save);school.append(grid);body.append(school);
 }
 async function loadAdminManualScores(u,root){
  root.innerHTML="";
@@ -2657,8 +2673,8 @@ window.addEventListener("popstate",e=>{
 });
 $("c90AdminSearch").oninput=drawUsers;
 $("c90AdminGrade").onchange=drawUsers;
-$("c90AdminClass").onchange=drawUsers;
-$("c90AdminClear").onclick=()=>{$("c90AdminSearch").value="";$("c90AdminGrade").value="";$("c90AdminClass").value="";$("c90AdminSearchPop").classList.remove("open");drawUsers()};
+$("c90AdminMajor").onchange=drawUsers;
+$("c90AdminClear").onclick=()=>{$("c90AdminSearch").value="";$("c90AdminGrade").value="";$("c90AdminMajor").value="";$("c90AdminSearchPop").classList.remove("open");drawUsers()};
 $("c90AdminSearchFab").onclick=ev=>{
  ev.preventDefault();ev.stopPropagation();
  const pop=$("c90AdminSearchPop");const opening=!pop.classList.contains("open");
