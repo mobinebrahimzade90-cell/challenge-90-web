@@ -1632,19 +1632,16 @@ function hideLoader(){const e=document.getElementById("c90Loading");if(e)e.class
 <div id="C90_ADMIN">
  <div class="adminbox">
   <div class="adminhead"><h2>پنل مدیریت</h2><button id="c90AdminClose">بستن</button></div>
+  <div class="admin-filterbar" aria-label="فیلتر کاربران">
+   <label>پایه<select id="c90AdminGrade"><option value="">همه پایه‌ها</option></select></label>
+   <label>کلاس<select id="c90AdminClass"><option value="">همه کلاس‌ها</option></select></label>
+   <div class="admin-filter-actions"><span id="c90AdminCount" aria-live="polite">۰ کاربر</span><button type="button" id="c90AdminClear">پاک کردن فیلتر</button></div>
+  </div>
   <div id="c90AdminUsers" style="margin-top:12px"></div>
   <div id="c90AdminSearchPop" class="admin-search-pop">
    <label for="c90AdminSearch">جست‌وجوی کاربران و نام‌های دلخواه</label>
    <input id="c90AdminSearch" placeholder="نام، نام کاربری یا نام مستعار…">
-   <div class="admin-filter-grid">
-    <label>فیلتر کلاس
-     <select id="c90AdminGrade"><option value="">همه پایه‌ها</option><option value="10">دهم</option><option value="11">یازدهم</option><option value="12">دوازدهم</option></select>
-    </label>
-    <label>فیلتر رشته
-     <select id="c90AdminMajor"><option value="">همه رشته‌ها</option><option value="کامپیوتر">کامپیوتر</option><option value="معماری">معماری</option><option value="گرافیک">گرافیک</option></select>
-    </label>
-   </div>
-   <div class="admin-search-note">نام مستعار فقط در پنل مدیریت دیده می‌شود.</div>
+   <div class="admin-search-note">جست‌وجو همراه با فیلتر پایه و کلاس اعمال می‌شود.</div>
   </div>
   <button type="button" id="c90AdminSearchFab" class="admin-search-fab" aria-label="جست‌وجوی کاربران">
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
@@ -2107,7 +2104,7 @@ window.C90_LOGOUT_ACCOUNT=async()=>{
 async function openAdmin(){
  if(!(history.state&&history.state.c90Admin&&history.state.screen==="users"))history.pushState({c90Admin:true,screen:"users"},"","#admin");
  $("C90_ADMIN").style.display="block";$("c90AdminUsers").textContent="در حال دریافت فهرست…";
- try{allUsers=await request("/rest/v1/profiles?select=user_id,username,display_name,admin_alias,role,grade,major,start_date&order=created_at.desc",{headers:authHeaders()});drawUsers()}
+ try{allUsers=await request("/rest/v1/profiles?select=user_id,username,display_name,admin_alias,role,grade,major,class_name,start_date&order=created_at.desc",{headers:authHeaders()});drawUsers()}
  catch(e){$("c90AdminUsers").textContent="خطا: "+e.message}
 }
 
@@ -2178,22 +2175,44 @@ function bindAdminEditDismiss(){
  document.addEventListener("scroll",closeAllAdminEditMenus,true);
  window.addEventListener("resize",closeAllAdminEditMenus);
 }
+function c90AdminClassName(x){
+ const stored=String(x&&x.class_name||"").trim();
+ if(stored)return stored;
+ const grade=String(x&&x.grade||"").trim(),major=String(x&&x.major||"").trim();
+ return grade&&major?"پایه "+grade+" - "+major:"";
+}
+function c90AdminGradeLabel(value){
+ return ({"10":"دهم","11":"یازدهم","12":"دوازدهم"})[String(value)]||String(value||"ثبت‌نشده");
+}
+function refreshAdminFilterOptions(){
+ const gradeSelect=$("c90AdminGrade"),classSelect=$("c90AdminClass");
+ const oldGrade=gradeSelect.value,oldClass=classSelect.value;
+ const grades=[...new Set(allUsers.map(x=>String(x.grade||"").trim()).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
+ const classes=[...new Set(allUsers.map(c90AdminClassName).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fa"));
+ gradeSelect.innerHTML='<option value="">همه پایه‌ها</option>';
+ grades.forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=c90AdminGradeLabel(g);gradeSelect.append(o)});
+ classSelect.innerHTML='<option value="">همه کلاس‌ها</option>';
+ classes.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;classSelect.append(o)});
+ if(grades.includes(oldGrade))gradeSelect.value=oldGrade;
+ if(classes.includes(oldClass))classSelect.value=oldClass;
+}
 function drawUsers(){
  bindAdminEditDismiss();
  closeAllAdminEditMenus();
- const q=$("c90AdminSearch").value.trim().toLowerCase();
- const grade=$("c90AdminGrade").value,major=$("c90AdminMajor").value;
+ refreshAdminFilterOptions();
+ const q=$("c90AdminSearch").value.trim().toLocaleLowerCase("fa");
+ const grade=$("c90AdminGrade").value,className=$("c90AdminClass").value;
  const list=allUsers.filter(x=>
-  (!q||[x.username,x.display_name,x.admin_alias].some(v=>(v||"").toLowerCase().includes(q)))&&
+  (!q||[x.username,x.display_name,x.admin_alias,x.major,c90AdminClassName(x)].some(v=>(v||"").toLocaleLowerCase("fa").includes(q)))&&
   (!grade||String(x.grade||"")===grade)&&
-  (!major||String(x.major||"").trim()===major)
+  (!className||c90AdminClassName(x)===className)
  );
  $("c90AdminUsers").innerHTML="";activeAdminDetail=null;
  list.forEach(x=>{
   const entry=document.createElement("div");entry.className="user-entry";
   const row=document.createElement("div");row.className="userrow";
   const label=document.createElement("div");label.className="user-label";
-  label.textContent=x.admin_alias||x.display_name||x.username;
+  label.textContent=x.admin_alias||x.display_name||x.username;label.dir="auto";
   if(x.admin_alias){
    const sub=document.createElement("span");sub.className="user-alias";sub.textContent=(x.display_name||x.username)+" · @"+x.username;
    label.append(sub);
@@ -2201,6 +2220,10 @@ function drawUsers(){
    const sub=document.createElement("span");sub.className="user-alias";sub.textContent="@"+x.username;
    label.append(sub);
   }
+  const badges=document.createElement("div");badges.className="user-meta-badges";
+  if(x.grade){const b=document.createElement("span");b.className="user-meta-badge grade";b.textContent=c90AdminGradeLabel(x.grade);badges.append(b)}
+  if(c90AdminClassName(x)){const b=document.createElement("span");b.className="user-meta-badge class";b.textContent=c90AdminClassName(x).replace(/^پایه\s*/,"");badges.append(b)}
+  if(badges.childElementCount)label.append(badges);
   const actions=document.createElement("div");actions.className="user-actions";
   const editWrap=document.createElement("div");editWrap.className="user-edit-wrap";
   const edit=document.createElement("button");edit.type="button";edit.className="user-edit";edit.title="گزینه‌های ویرایش";edit.setAttribute("aria-label","گزینه‌های ویرایش");
@@ -2286,6 +2309,7 @@ function drawUsers(){
   };
   entry.append(row,details);$("c90AdminUsers").appendChild(entry);
  });
+ $("c90AdminCount").textContent=fa(list.length)+" از "+fa(allUsers.length)+" کاربر";
  if(!list.length)$("c90AdminUsers").textContent="موردی پیدا نشد.";
 }
 let viewedUser=null,viewedState=null,viewDay=1,viewTab="challenge",viewHypDay=1,adminView="circles";
