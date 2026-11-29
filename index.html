@@ -1786,6 +1786,60 @@ async function getProfile(){
 }
 let cloudReadFailed=false,cloudReadInProgress=false,cloudReadSucceeded=false,cloudReadPromise=null,cloudReadError=null,cloudReadPayload=null;
 const cloudConflictKey=uid=>"challenge90.conflict."+String(uid);
+function c90StableJson(value){
+ if(Array.isArray(value))return "["+value.map(c90StableJson).join(",")+"]";
+ if(value&&typeof value==="object")return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+c90StableJson(value[k])).join(",")+"}";
+ return JSON.stringify(value);
+}
+function c90SamePayload(a,b){try{return c90StableJson(a)===c90StableJson(b)}catch(e){return false}}
+async function c90ShowConflictResolver(){
+ if(!session||!cloudReadPayload)return;
+ const uid=session.user.id,localKey="challenge90.v1."+uid,backupKey=cloudConflictKey(uid);
+ let local=null;try{local=JSON.parse(localStorage.getItem(localKey)||"null")}catch(e){}
+ const cloud=cloudReadPayload;
+ if(!local||typeof local!=="object")return;
+ if(c90SamePayload(local,cloud)){
+  localStorage.removeItem(backupKey);
+  localStorage.setItem(localKey,JSON.stringify(cloud));
+  return;
+ }
+ if(document.getElementById("c90ConflictResolver"))return;
+ const dayCount=x=>x&&x.days&&typeof x.days==="object"?Object.keys(x.days).filter(k=>x.days[k]&&Object.keys(x.days[k]).length).length:0;
+ const overlay=document.createElement("div");overlay.id="c90ConflictResolver";
+ overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:#080609ed;display:grid;place-items:center;padding:18px;font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl";
+ overlay.innerHTML='<section style="width:100%;max-width:440px;max-height:88vh;overflow:auto;background:#1a1215;border:1px solid #a77c32;border-radius:20px;padding:20px;color:#f5e9d2;box-shadow:0 20px 70px #000b"><h3 style="margin:0 0 12px;color:#efc45e;font-size:20px">تطبیق اطلاعات چالش</h3><p style="line-height:1.9;margin:0 0 14px">اطلاعات ذخیره‌شده روی این دستگاه با نسخه ابری یکسان نیست. برای جلوگیری از حذف داده، هیچ نسخه‌ای خودکار جایگزین نمی‌شود. نسخه‌ها را بررسی کن و یکی را انتخاب کن.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px"><div style="background:#281c20;border:1px solid #60444a;border-radius:12px;padding:12px"><b style="color:#eac15e">این دستگاه</b><div id="c90ConflictLocalCount" style="margin-top:7px"></div></div><div style="background:#20282a;border:1px solid #48636a;border-radius:12px;padding:12px"><b style="color:#a9d5d9">نسخه ابری</b><div id="c90ConflictCloudCount" style="margin-top:7px"></div></div></div><p style="font-size:13px;opacity:.8;line-height:1.8">هر دو نسخه پیش از انتخاب در پشتیبان جداگانه نگهداری می‌شوند. انتخاب نسخه، داده‌های نسخه دیگر را از پشتیبان حذف نمی‌کند.</p><button id="c90KeepLocal" style="width:100%;padding:14px;border:1px solid #a77c32;border-radius:12px;background:#3a2b17;color:#ffe0a0;font-weight:800;margin-top:8px">حفظ اطلاعات همین دستگاه</button><button id="c90KeepCloud" style="width:100%;padding:14px;border:1px solid #48636a;border-radius:12px;background:#1d3033;color:#c9edf0;font-weight:800;margin-top:9px">بازیابی نسخه ابری روی این دستگاه</button><div id="c90ConflictMsg" style="color:#f3c76d;font-size:13px;margin-top:12px;line-height:1.8"></div></section>';
+ document.body.appendChild(overlay);
+ overlay.querySelector("#c90ConflictLocalCount").textContent=dayCount(local)+" روز دارای داده";
+ overlay.querySelector("#c90ConflictCloudCount").textContent=dayCount(cloud)+" روز دارای داده";
+ const msg=overlay.querySelector("#c90ConflictMsg"),localBtn=overlay.querySelector("#c90KeepLocal"),cloudBtn=overlay.querySelector("#c90KeepCloud");
+ const archive=()=>{const key="challenge90.conflict.archive."+uid+"."+Date.now();const value=JSON.stringify({version:2,user_id:uid,created_at:new Date().toISOString(),local,cloud});localStorage.setItem(key,value);if(localStorage.getItem(key)!==value)throw new Error("ذخیره پشتیبان کامل نشد؛ هیچ نسخه‌ای تغییر نکرد.")};
+ localBtn.onclick=async()=>{
+  localBtn.disabled=cloudBtn.disabled=true;
+  try{
+   archive();
+   localStorage.removeItem(backupKey);
+   cloudReadPayload=null;cloudReadSucceeded=true;
+   await syncCloud(local);
+   localStorage.setItem(localKey,JSON.stringify(local));
+   msg.textContent="نسخه این دستگاه حفظ و با موفقیت در فضای ابری ذخیره شد.";
+   setTimeout(()=>overlay.remove(),1400);
+  }catch(e){msg.textContent="عملیات انجام نشد: "+String(e.message||e);localBtn.disabled=cloudBtn.disabled=false}
+ };
+ cloudBtn.onclick=()=>{
+  localBtn.disabled=cloudBtn.disabled=true;
+  try{
+   archive();
+   localStorage.setItem(localKey,JSON.stringify(cloud));
+   if(localStorage.getItem(localKey)!==JSON.stringify(cloud))throw new Error("ذخیره نسخه ابری روی دستگاه تأیید نشد.");
+   localStorage.removeItem(backupKey);
+   cloudReadPayload=cloud;cloudReadSucceeded=true;
+   window.dispatchEvent(new CustomEvent("c90cloudupdate",{detail:cloud}));
+   msg.textContent="نسخه ابری روی این دستگاه بازیابی شد.";
+   setTimeout(()=>overlay.remove(),1200);
+  }catch(e){msg.textContent="عملیات انجام نشد: "+String(e.message||e);localBtn.disabled=cloudBtn.disabled=false}
+ };
+}
+
 async function loadCloud(options={}){
  if(cloudReadPromise)return cloudReadPromise;
  cloudReadFailed=false;cloudReadSucceeded=false;cloudReadError=null;cloudReadPayload=null;cloudReadInProgress=true;
@@ -1799,7 +1853,7 @@ async function loadCloud(options={}){
     const cloudRaw=JSON.stringify(cloudReadPayload);
     if(window.C90_LOCAL_STATE_EXISTED&&localRaw){
      let differs=true;
-     try{differs=JSON.stringify(JSON.parse(localRaw))!==cloudRaw}catch(parseError){differs=true}
+     try{differs=!c90SamePayload(JSON.parse(localRaw),cloudReadPayload)}catch(parseError){differs=true}
      if(differs){
       const backupKey=cloudConflictKey(session.user.id);
       if(!localStorage.getItem(backupKey)){
@@ -1911,7 +1965,7 @@ async function syncCloud(data){
  }
  if(cloudReadPayload){
   let same=false;
-  try{same=JSON.stringify(data)===JSON.stringify(cloudReadPayload)}catch(compareError){}
+  try{same=c90SamePayload(data,cloudReadPayload)}catch(compareError){}
   if(!same){
    const backupKey=cloudConflictKey(session.user.id);
    if(!localStorage.getItem(backupKey)){
@@ -2074,6 +2128,7 @@ async function enter(s){
  const cloudRestored=await loadCloud();
  if(!cloudRestored)console.warn("Cloud restore needs retry:",cloudReadError&&cloudReadError.message);
  if(localStorage.getItem(cloudConflictKey(session.user.id))){
+  await c90ShowConflictResolver();
   console.warn("Cloud/local conflict detected. Both snapshots are preserved; automatic upload is blocked.");
   if(window.C90_TOAST)window.C90_TOAST("دو نسخه متفاوت از اطلاعات پیدا شد؛ هر دو حفظ شده‌اند و همگام‌سازی خودکار برای جلوگیری از حذف اطلاعات متوقف شد.");
  }
