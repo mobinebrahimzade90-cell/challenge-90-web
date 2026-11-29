@@ -2223,14 +2223,14 @@ function c90AdminDialog({mode="edit",title="",description="",username="",value="
   overlay.className="c90-admin-dialog";
   const deleting=mode==="delete",changingUsername=mode==="username",changingDisplayName=mode==="displayname";
   overlay.innerHTML=`
-   <div class="c90-admin-dialog-card" role="dialog" aria-modal="true">
-    <div class="c90-admin-dialog-top"><span class="c90-admin-dialog-mark">${deleting?"!":"✦"}</span><button type="button" class="c90-admin-dialog-close" aria-label="بستن">×</button></div>
+   <div class="c90-admin-dialog-card" role="dialog" aria-modal="true" aria-labelledby="c90AdminDialogTitle" aria-describedby="c90AdminDialogDescription">
+    <div class="c90-admin-dialog-top"><span class="c90-admin-dialog-mark" aria-hidden="true">${deleting?"!":"✦"}</span><button type="button" class="c90-admin-dialog-close" aria-label="بستن">×</button></div>
     <div class="c90-admin-dialog-kicker">CHALLENGE 90 · ADMIN CONTROL</div>
-    <h3 class="c90-admin-dialog-title"></h3>
-    <p class="c90-admin-dialog-description"></p>
+    <h3 class="c90-admin-dialog-title" id="c90AdminDialogTitle"></h3>
+    <p class="c90-admin-dialog-description" id="c90AdminDialogDescription"></p>
     <div class="c90-admin-dialog-user"><small>حساب انتخاب‌شده</small><b></b></div>
-    <label class="c90-admin-dialog-label"></label>
-    <input class="c90-admin-dialog-input" type="text" autocomplete="off">
+    <label class="c90-admin-dialog-label" for="c90AdminDialogInput"></label>
+    <input class="c90-admin-dialog-input" id="c90AdminDialogInput" type="text" autocomplete="off">
     <div class="c90-admin-dialog-hint"></div>
     <div class="c90-admin-dialog-error" aria-live="polite"></div>
     <div class="c90-admin-dialog-actions"><button type="button" class="c90-admin-dialog-cancel">انصراف</button><button type="button" class="c90-admin-dialog-submit"></button></div>
@@ -2248,8 +2248,19 @@ function c90AdminDialog({mode="edit",title="",description="",username="",value="
   const submit=$q(".c90-admin-dialog-submit");
   submit.textContent=deleting?"حذف دائمی حساب":changingUsername?"تغییر واقعی نام کاربری":changingDisplayName?"ذخیره نام نمایشی":"ذخیره تغییرات";
   submit.classList.toggle("danger",deleting);
-  const close=result=>{overlay.classList.remove("show");setTimeout(()=>overlay.remove(),180);document.removeEventListener("keydown",key);resolve(result)};
-  const key=e=>{if(e.key==="Escape")close(null);if(e.key==="Enter"&&!deleting)submit.click()};
+   const previousFocus=document.activeElement;
+   const close=result=>{overlay.classList.remove("show");setTimeout(()=>{overlay.remove();if(previousFocus&&typeof previousFocus.focus==="function")previousFocus.focus()},180);document.removeEventListener("keydown",key);resolve(result)};
+   const key=e=>{
+    if(e.key==="Escape"){close(null);return}
+    if(e.key==="Enter"&&!deleting){submit.click();return}
+    if(e.key==="Tab"){
+     const focusable=[...overlay.querySelectorAll('button:not(:disabled),input:not(:disabled),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetWidth||el.offsetHeight||el===document.activeElement);
+     if(!focusable.length){e.preventDefault();return}
+     const first=focusable[0],last=focusable[focusable.length-1];
+     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    }
+   };
   $q(".c90-admin-dialog-close").onclick=()=>close(null);
   $q(".c90-admin-dialog-cancel").onclick=()=>close(null);
   overlay.addEventListener("click",e=>{if(e.target===overlay)close(null)});
