@@ -2279,63 +2279,6 @@ function drawUsers(){
   if(c90AdminClassName(x)){const b=document.createElement("span");b.className="user-meta-badge class";b.textContent=c90AdminClassName(x).replace(/^پایه\s*/,"");badges.append(b)}
   if(badges.childElementCount)label.append(badges);
   const actions=document.createElement("div");actions.className="user-actions";
-  const editWrap=document.createElement("div");editWrap.className="user-edit-wrap";
-  const edit=document.createElement("button");edit.type="button";edit.className="user-edit";edit.title="گزینه‌های ویرایش";edit.setAttribute("aria-label","گزینه‌های ویرایش");
-  edit.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>';
-  const editMenu=document.createElement("div");editMenu.className="user-edit-menu";
-  const aliasEdit=document.createElement("button");aliasEdit.type="button";aliasEdit.className="user-edit-alias";aliasEdit.title="تغییر نام نمایشی مدیریتی";aliasEdit.setAttribute("aria-label","تغییر نام نمایشی مدیریتی");aliasEdit.innerHTML=edit.innerHTML;
-  const usernameEdit=document.createElement("button");usernameEdit.type="button";usernameEdit.className="user-edit-username";usernameEdit.title="تغییر واقعی نام کاربری";usernameEdit.setAttribute("aria-label","تغییر واقعی نام کاربری");usernameEdit.innerHTML=edit.innerHTML;
-  editMenu._editWrap=editWrap;editMenu._editButton=edit;
-   edit.onclick=ev=>{ev.preventDefault();ev.stopPropagation();if(editMenu.classList.contains("open")){closeEditMenu();return;}closeAllAdminEditMenus();editWrap.classList.add("open");document.body.appendChild(editMenu);positionEditMenu();editMenu.classList.add("open");};
-  const closeEditMenu=()=>{editWrap.classList.remove("open");editMenu.classList.remove("open");editMenu.style.display="none";};
-  const positionEditMenu=()=>{
-   const r=edit.getBoundingClientRect();
-   editMenu.style.display="flex";
-   const w=editMenu.offsetWidth,h=editMenu.offsetHeight;
-   const left=Math.max(8,Math.min(window.innerWidth-w-8,r.left+(r.width-w)/2));
-   const top=r.top>=h+12?r.top-h-8:Math.min(window.innerHeight-h-8,r.bottom+8);
-   editMenu.style.left=left+"px";editMenu.style.top=Math.max(8,top)+"px";
-  };
-  aliasEdit.onclick=async ev=>{
-   ev.stopPropagation();closeEditMenu();
-   const next=await c90AdminDialog({mode:"edit",title:"ویرایش نام نمایشی",description:"نامی تعیین کن که فقط در پنل مدیریت برای این حساب دیده شود.",username:"@"+x.username,value:x.admin_alias||""});
-   if(next===null)return;
-   const alias=next.trim();aliasEdit.disabled=true;
-   try{
-    await request("/rest/v1/rpc/admin_set_user_alias",{method:"POST",headers:authHeaders(),body:JSON.stringify({p_target_user_id:x.user_id,p_alias:alias})});
-    x.admin_alias=alias||null;drawUsers();
-    c90AdminToast(alias?"نام مدیریتی ذخیره شد.":"نام مستعار حذف شد؛ نام اصلی نمایش داده می‌شود.");
-   }catch(err){c90AdminToast("ذخیره نام انجام نشد: "+err.message,"error")}
-   finally{aliasEdit.disabled=false}
-  };
-  usernameEdit.onclick=async ev=>{
-   ev.stopPropagation();closeEditMenu();
-   const next=await c90AdminDialog({mode:"username",title:"تغییر واقعی نام کاربری",description:"این تغییر روی شناسه ورود حساب نیز اعمال می‌شود.",username:"@"+x.username,value:x.username});
-   if(next===null)return;
-   const username=next.trim().toLowerCase();if(username===x.username)return;
-   usernameEdit.disabled=true;
-   try{
-    await request("/functions/v1/admin-change-username",{method:"POST",headers:authHeaders(),body:JSON.stringify({user_id:x.user_id,new_username:username})});
-    const old=x.username;x.username=username;x.admin_alias=null;drawUsers();
-    c90AdminToast("نام کاربری از @"+old+" به @"+username+" تغییر کرد.");
-   }catch(err){c90AdminToast("تغییر نام کاربری انجام نشد: "+err.message,"error")}
-   finally{usernameEdit.disabled=false}
-  };
-  const displayNameEdit=document.createElement("button");displayNameEdit.type="button";displayNameEdit.className="user-edit-displayname";displayNameEdit.title="تغییر نام نمایشی اصلی";displayNameEdit.setAttribute("aria-label","تغییر نام نمایشی اصلی");displayNameEdit.innerHTML=edit.innerHTML;
-  displayNameEdit.onclick=async ev=>{
-   ev.preventDefault();ev.stopPropagation();closeEditMenu();
-   const next=await c90AdminDialog({mode:"displayname",title:"تغییر نام نمایشی اصلی",description:"نامی که در رتبه‌بندی و بخش‌های عمومی سایت برای این کاربر نمایش داده می‌شود.",username:"@"+x.username,value:x.display_name||""});
-   if(next===null)return;
-   const displayName=next.trim();if(displayName===String(x.display_name||""))return;
-   displayNameEdit.disabled=true;
-   try{
-    await request("/rest/v1/rpc/admin_set_user_display_name",{method:"POST",headers:authHeaders(),body:JSON.stringify({p_target_user_id:x.user_id,p_display_name:displayName})});
-    x.display_name=displayName;drawUsers();
-    c90AdminToast("نام نمایشی اصلی کاربر ذخیره شد.");
-   }catch(err){c90AdminToast("تغییر نام نمایشی انجام نشد: "+err.message,"error")}
-   finally{displayNameEdit.disabled=false}
-  };
-  editMenu.append(aliasEdit,usernameEdit,displayNameEdit);editWrap.append(edit);
   const del=document.createElement("button");del.type="button";del.className="user-delete";del.title="حذف حساب کاربری";del.setAttribute("aria-label","حذف حساب کاربری");
   del.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
   del.onclick=async ev=>{
@@ -2352,7 +2295,7 @@ function drawUsers(){
    }catch(err){alert("حذف حساب انجام نشد: "+err.message+"\n\nممکن است تابع امن حذف هنوز در Supabase مستقر نشده باشد.")}
    finally{del.disabled=false}
   };
-  actions.append(editWrap,del);
+  actions.append(del);
   const details=document.createElement("div");details.className="user-details";
   row.append(label,actions);
   row.onclick=()=>{
