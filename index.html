@@ -2499,7 +2499,7 @@ async function loadAdminManualScores(u,root){
  const reason=document.createElement("input");reason.type="text";reason.maxLength=240;reason.placeholder="دلیل / توضیح (اختیاری)";
  const quick=adminText("div","manual-score-quick","");
  const add=async delta=>{
-  if(!Number.isSafeInteger(delta)||delta===0){c90AdminToast("مقدار امتیاز معتبر نیست.","error");return}
+  if(!Number.isSafeInteger(delta)||delta===0||Math.abs(delta)>2147483647){c90AdminToast("مقدار امتیاز باید عدد صحیح غیرصفر و در محدوده مجاز باشد.","error");return}
   const buttons=[...quick.querySelectorAll("button")];buttons.forEach(b=>b.disabled=true);
   try{
    await request("/rest/v1/manual_score_logs",{method:"POST",headers:{...authHeaders(),Prefer:"return=representation"},body:JSON.stringify({user_id:u.user_id,points_delta:delta,reason:reason.value.trim()||null})});
