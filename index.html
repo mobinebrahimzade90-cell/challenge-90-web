@@ -137,6 +137,10 @@ button:focus-visible{box-shadow:0 0 0 2px var(--gold)}
 .dbody>div{max-width:640px;margin:0 auto}
 .dfoot{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:color-mix(in srgb,var(--card) 90%,transparent)}
 .dfoot button{width:100%;max-width:640px;display:block;margin:0 auto;padding:13px;font-size:1rem}
+#okSave.is-saving{opacity:.9;cursor:wait;display:flex;align-items:center;justify-content:center;gap:11px}
+#okSave.is-saving:before{content:"";width:17px;height:17px;flex:none;border:2px solid currentColor;border-left-color:transparent;border-radius:50%;animation:c90-save-spin .75s linear infinite}
+#okSave:disabled{pointer-events:none}
+@keyframes c90-save-spin{to{transform:rotate(360deg)}}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{border:0;border-radius:0;background:transparent;padding:16px 8px;font-size:1.05rem}
 .seg button+button{border-right:1px solid var(--line)}
@@ -951,9 +955,22 @@ $("how").oninput=e=>{day(cur).how=e.target.value;later()};
 
 /* ---------- ذخیره‌سازی حساب کاربری ---------- */
 $("okSave").onclick=async()=>{
-  const n=cur;await flushSec();save();
-  try{await syncCloud(S);closeDay();toast("روز "+fa(n)+" در حساب کاربری ذخیره شد ✔")}
-  catch(e){closeDay();toast("ذخیره در سرور انجام نشد؛ اطلاعات دستگاه محفوظ است. "+String(e&&e.message||"خطای ناشناخته").slice(0,85))}
+  const button=$("okSave");
+  if(button.disabled)return;
+  const n=cur,originalText=button.textContent;
+  button.disabled=true;button.classList.add("is-saving");button.textContent="در حال ذخیره در فضای ابری…";
+  try{
+   await flushSec();
+   window.C90_SUPPRESS_AUTO_SYNC=true;
+   try{save()}finally{window.C90_SUPPRESS_AUTO_SYNC=false}
+   if(typeof window.C90_SYNC_CLOUD_NOW==="function")await window.C90_SYNC_CLOUD_NOW(S);
+   else await syncCloud(S);
+   closeDay();toast("روز "+fa(n)+" با موفقیت در فضای ابری ذخیره شد ✔");
+  }catch(e){
+   closeDay();toast("ذخیره در سرور انجام نشد؛ اطلاعات این دستگاه محفوظ است. "+String(e&&e.message||"خطای ناشناخته").slice(0,85));
+  }finally{
+   button.disabled=false;button.classList.remove("is-saving");button.textContent=originalText;
+  }
 };
 
 /* ---------- رویدادها ---------- */
@@ -2010,6 +2027,12 @@ function scheduleSync(data,retry=0){
 function clearCloudSyncQueue(){
  clearTimeout(cloudTimer);cloudTimer=null;cloudSyncLatest=null;cloudSyncRetry=0;cloudSyncRevision++;
 }
+window.C90_SYNC_CLOUD_NOW=async data=>{
+ clearCloudSyncQueue();
+ while(cloudSyncInFlight)await new Promise(resolve=>setTimeout(resolve,80));
+ if(!session)throw new Error("نشست کاربری پایان یافته است؛ دوباره وارد حساب شو.");
+ await syncCloud(data);
+};
 async function refreshSession(){if(!session||!session.refresh_token)return;try{const d=await request("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:session.refresh_token})});if(d&&d.access_token){session={...session,...d,user:d.user||session.user};localStorage.setItem("c90.session",JSON.stringify(session));if(window.C90_RT_CLIENT)window.C90_RT_CLIENT.realtime.setAuth(session.access_token)}}catch(e){console.warn("Token refresh:",e.message)}}
 setInterval(refreshSession,40*60*1000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&session&&session.expires_at&&session.expires_at*1000-Date.now()<300000)refreshSession()});
@@ -2116,7 +2139,7 @@ async function enter(s){
  $("C90_AUTH_PANEL").style.display="none";
  // Header controls are rebuilt idempotently; admin-only menu entry is created only for admins.
  window.C90_RENDER_HEADER_ACCOUNT(session,profile);
- if(!window.C90_SAVE_SYNC_BOUND){window.addEventListener("c90save",e=>scheduleSync(e.detail));window.C90_SAVE_SYNC_BOUND=true;}
+ if(!window.C90_SAVE_SYNC_BOUND){window.addEventListener("c90save",e=>{if(!window.C90_SUPPRESS_AUTO_SYNC)scheduleSync(e.detail)});window.C90_SAVE_SYNC_BOUND=true;}
  if(navigator.onLine){const local=localStorage.getItem("challenge90.v1."+session.user.id);if(local){try{await syncCloud(JSON.parse(local))}catch(e){console.warn(e)}}}
 }
 async function ensureSchoolInfo(){
