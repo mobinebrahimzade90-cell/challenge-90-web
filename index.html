@@ -1852,25 +1852,21 @@ async function loadCloud(options={}){
     const localKey="challenge90.v1."+session.user.id;
     const localRaw=localStorage.getItem(localKey);
     const cloudRaw=JSON.stringify(cloudReadPayload);
-    if(window.C90_LOCAL_STATE_EXISTED&&localRaw){
-     let differs=true;
-     try{differs=!c90SamePayload(JSON.parse(localRaw),cloudReadPayload)}catch(parseError){differs=true}
-     if(differs){
-      const backupKey=cloudConflictKey(session.user.id);
-      if(!localStorage.getItem(backupKey)){
-       const backup=JSON.stringify({version:1,user_id:session.user.id,created_at:new Date().toISOString(),local:JSON.parse(localRaw),cloud:cloudReadPayload});
-       localStorage.setItem(backupKey,backup);
-       if(localStorage.getItem(backupKey)!==backup)throw new Error("نسخه پشتیبان تعارض ذخیره نشد؛ بازیابی ابری متوقف شد.");
-      }
-      console.warn("Cloud restore paused: local/cloud snapshots preserved for conflict review.");
-     }else{
-      localStorage.setItem(localKey,cloudRaw);
-      window.dispatchEvent(new CustomEvent("c90cloudupdate",{detail:cloudReadPayload}));
+    if(localRaw){
+     let differs=true,localSnapshot=null;
+     try{localSnapshot=JSON.parse(localRaw);differs=!c90SamePayload(localSnapshot,cloudReadPayload)}catch(parseError){differs=true}
+     const previousConflict=localStorage.getItem(cloudConflictKey(session.user.id));
+     if(differs||previousConflict){
+      const archiveKey="challenge90.conflict.archive."+session.user.id+"."+Date.now();
+      const archive=JSON.stringify({version:2,user_id:session.user.id,created_at:new Date().toISOString(),local:localSnapshot,cloud:cloudReadPayload,previousConflict:previousConflict||null,reason:"cloud_authoritative_restore"});
+      localStorage.setItem(archiveKey,archive);
+      if(localStorage.getItem(archiveKey)!==archive)throw new Error("ذخیره پشتیبان تعارض انجام نشد؛ اطلاعات ابری اعمال نشد.");
      }
-    }else{
-     localStorage.setItem(localKey,cloudRaw);
-     window.dispatchEvent(new CustomEvent("c90cloudupdate",{detail:a[0].payload}));
     }
+    localStorage.setItem(localKey,cloudRaw);
+    if(localStorage.getItem(localKey)!==cloudRaw)throw new Error("ذخیره نسخه ابری روی دستگاه تأیید نشد.");
+    localStorage.removeItem(cloudConflictKey(session.user.id));
+    window.dispatchEvent(new CustomEvent("c90cloudupdate",{detail:cloudReadPayload}));
    }
    cloudReadSucceeded=true;
    return true;
@@ -2128,11 +2124,7 @@ async function enter(s){
  }
  const cloudRestored=await loadCloud();
  if(!cloudRestored)console.warn("Cloud restore needs retry:",cloudReadError&&cloudReadError.message);
- if(localStorage.getItem(cloudConflictKey(session.user.id))){
-  await c90ShowConflictResolver();
-  console.warn("Cloud/local conflict detected. Both snapshots are preserved; automatic upload is blocked.");
-  if(window.C90_TOAST)window.C90_TOAST("دو نسخه متفاوت از اطلاعات پیدا شد؛ هر دو حفظ شده‌اند و همگام‌سازی خودکار برای جلوگیری از حذف اطلاعات متوقف شد.");
- }
+ // Supabase is authoritative; old local data is archived silently during cloud restore.
  const finalClass=(profile.grade?"پایه "+profile.grade:"پایه ثبت نشده")+(profile.major?" · "+profile.major:"");
  setLoaderStage(4,"حساب آماده است","اطلاعات حساب با موفقیت بازیابی شد",shownName,finalClass);
  $("C90_AUTH_PANEL").style.display="none";
