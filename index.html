@@ -953,7 +953,7 @@ $("how").oninput=e=>{day(cur).how=e.target.value;later()};
 $("okSave").onclick=async()=>{
   const n=cur;await flushSec();save();
   try{await syncCloud(S);closeDay();toast("روز "+fa(n)+" در حساب کاربری ذخیره شد ✔")}
-  catch(e){closeDay();toast("اطلاعات روی دستگاه ذخیره شد؛ همگام‌سازی ناموفق: "+String(e&&e.message||"خطای ناشناخته").slice(0,105))}
+  catch(e){closeDay();toast("ذخیره در سرور انجام نشد؛ اطلاعات دستگاه محفوظ است. "+String(e&&e.message||"خطای ناشناخته").slice(0,85))}
 };
 
 /* ---------- رویدادها ---------- */
@@ -991,7 +991,9 @@ function boot(){
 const NMS=["gN1","gN2","gN3"];
 function initName(){}
 const NAVB=document.querySelectorAll("#nav button");
-function moveInd(previousPage){const b=document.querySelector('#nav button[data-p="'+page+'"]'),i=$("nvi");if(!b||!i)return;i.style.left=b.offsetLeft+"px";i.style.width=b.offsetWidth+"px";NAVB.forEach(x=>x.classList.toggle("on",x===b))}
+function moveInd(previousPage){const b=document.querySelector('#nav button[data-p="'+page+'"]'),i=$("nvi"),nav=$("nav");if(!b||!i||!nav)return;const br=b.getBoundingClientRect(),nr=nav.getBoundingClientRect();i.style.left=(br.left-nr.left-nav.clientLeft)+"px";i.style.width=br.width+"px";NAVB.forEach(x=>x.classList.toggle("on",x===b))}
+window.addEventListener("resize",()=>requestAnimationFrame(()=>moveInd(page)),{passive:true});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>moveInd(page)).catch(()=>{});
 function setPage(n){
   n=Number(n);
   if(![1,2,3].includes(n)||n===page)return;
@@ -1955,26 +1957,10 @@ $("c90PreSave").onclick=()=>{
 refreshPreInitialDays();
 async function syncCloud(data){
  if(!session||!data)throw new Error("برای ذخیره آنلاین باید وارد حساب کاربری شوی.");
- if(localStorage.getItem(cloudConflictKey(session.user.id)))throw new Error("دو نسخه متفاوت از اطلاعات محلی و ابری وجود دارد؛ برای جلوگیری از حذف داده، همگام‌سازی خودکار متوقف شده است.");
+ // A successful cloud restore establishes the baseline. Differences after that point are normal user edits, not conflicts.
  if(!cloudReadSucceeded){
-  const restored=await loadCloud({apply:false});
-  if(!restored)throw new Error("بازیابی اطلاعات از سرور ناموفق بود: "+String(cloudReadError&&cloudReadError.message||"خطای ناشناخته"));
- }
- if(cloudReadPayload){
-  let same=false;
-  try{same=c90SamePayload(data,cloudReadPayload)}catch(compareError){}
-  if(!same){
-   const backupKey=cloudConflictKey(session.user.id);
-   if(!localStorage.getItem(backupKey)){
-    const localRaw=localStorage.getItem("challenge90.v1."+session.user.id);
-    let localSnapshot=data;
-    if(localRaw){try{localSnapshot=JSON.parse(localRaw)}catch(parseError){}}
-    const backup=JSON.stringify({version:1,user_id:session.user.id,created_at:new Date().toISOString(),local:localSnapshot,cloud:cloudReadPayload});
-    localStorage.setItem(backupKey,backup);
-    if(localStorage.getItem(backupKey)!==backup)throw new Error("نسخه پشتیبان تعارض ذخیره نشد؛ ذخیره ابری متوقف شد.");
-   }
-   throw new Error("نسخه محلی و ابری متفاوت‌اند؛ هر دو حفظ شده‌اند و ذخیره خودکار متوقف شد.");
-  }
+  const restored=await loadCloud();
+  if(!restored)throw new Error("دریافت نسخه مرجع از سرور ناموفق بود: "+String(cloudReadError&&cloudReadError.message||"خطای ناشناخته"));
  }
  const payload={user_id:session.user.id,report_date:"2000-01-01",payload:data,updated_at:new Date().toISOString()};
  await request("/rest/v1/daily_reports?on_conflict=user_id,report_date",{method:"POST",headers:{...authHeaders(),Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(payload)});
