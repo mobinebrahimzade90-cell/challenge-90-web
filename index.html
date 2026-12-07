@@ -895,6 +895,21 @@ function openDay(i){
   paint();vaultUI();
 }
 function closeDay(){cryptoKey=null;isFutureDay=false;$("sec").value="";$("pw").value="";$("day").classList.remove("on","future-mode");render()}
+/* Strict future-day interaction lock: only add daily tasks and navigate back */
+$("day").addEventListener("click",e=>{
+  if(!isFutureDay)return;
+  const allowed=e.target.closest("#back,#taskCard #addTask,#taskCard #newTask");
+  if(allowed)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  toast("این بخش هنوز قفل است؛ در روزهای آینده فقط می‌توانی کارهای روزانه را اضافه کنی.");
+},true);
+$("day").addEventListener("input",e=>{
+  if(!isFutureDay)return;
+  if(e.target.matches("#taskCard #newTask"))return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  toast("این بخش هنوز قفل است؛ فقط افزودن کار روزانه فعال است.");
+},true);
+
 const CH=["تنهایی","بی‌حوصلگی","استرس","خستگی","شب‌بیداری","گوشی","وسوسه‌ی ناگهانی","محتوای تحریک‌کننده"];
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 function paint(){
