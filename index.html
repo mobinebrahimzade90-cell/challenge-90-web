@@ -335,7 +335,10 @@ button:focus-visible{box-shadow:0 0 0 2px var(--gold)}
 .rk.r2{padding:16px;background:linear-gradient(135deg,#d3dbe6,#8797ad);color:#101826;border-color:#d3dbe6}
 .rk.r3{padding:14px;background:linear-gradient(135deg,#e4985f,#9a4d24);color:#2a1004;border-color:#e4985f}
 .rk .dl{width:26px;height:26px;padding:0;border:0;background:transparent;color:inherit;font-size:1.1rem}
-\n\n/* Future days: task planning only; all challenge tracking stays locked */\n#day.future-mode .dbody .card:not(#taskCard){display:none!important}\n#day.future-mode .dfoot{display:none!important}\n</style>
+/* Future days: keep all sections visible; lock controls outside daily tasks */
+#day.future-mode .dbody :is(input,textarea,select):not(#taskCard * ){pointer-events:none}
+#day.future-mode .dbody .card:not(#taskCard) :is(input,textarea,select){opacity:.55;cursor:not-allowed}
+#day.future-mode .dbody .card:not(#taskCard) button:disabled{opacity:.45;cursor:not-allowed}\n</style>
  
 <style id="c90-admin-visual-polish">
 /* Visual-only refinement for the admin day/session selectors and report cards */
@@ -892,23 +895,19 @@ function openDay(i){
   $("dTitle").textContent=(futureDay?"برنامه‌ریزی روز ":"روز ")+fa(i)+" — "+fmtJ(startJ()+i-1);
   $("pray").value=d.pray;$("pos").value=d.pos;$("how").value=d.how;$("sec").value="";$("why").value=d.why;$("quote").textContent=POS[(i-1)%POS.length];
   $("day").classList.add("on");$("day").querySelector(".dbody").scrollTop=0;
-  paint();vaultUI();
+  paint();vaultUI();setFutureDayControls();
 }
 function closeDay(){cryptoKey=null;isFutureDay=false;$("sec").value="";$("pw").value="";$("day").classList.remove("on","future-mode");render()}
-/* Strict future-day interaction lock: only add daily tasks and navigate back */
-$("day").addEventListener("click",e=>{
-  if(!isFutureDay)return;
-  const allowed=e.target.closest("#back,#taskCard #addTask,#taskCard #newTask");
-  if(allowed)return;
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-  toast("این بخش هنوز قفل است؛ در روزهای آینده فقط می‌توانی کارهای روزانه را اضافه کنی.");
-},true);
-$("day").addEventListener("input",e=>{
-  if(!isFutureDay)return;
-  if(e.target.matches("#taskCard #newTask"))return;
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-  toast("این بخش هنوز قفل است؛ فقط افزودن کار روزانه فعال است.");
-},true);
+/* Future-day mode: disable writing and non-task actions, while daily tasks stay fully interactive. */
+function setFutureDayControls(){
+  const root=$("day");
+  root.querySelectorAll("input,textarea,select,button").forEach(el=>{
+    if(el.closest("#taskCard")||el.id==="back"||el.id==="okSave")return;
+    el.disabled=isFutureDay;
+    if(isFutureDay)el.setAttribute("aria-disabled","true");
+    else el.removeAttribute("aria-disabled");
+  });
+}
 
 const CH=["تنهایی","بی‌حوصلگی","استرس","خستگی","شب‌بیداری","گوشی","وسوسه‌ی ناگهانی","محتوای تحریک‌کننده"];
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
@@ -924,13 +923,14 @@ function paint(){
     const sp=document.createElement("span");sp.textContent=x.t;
     const mk=(k,sym,lab)=>{const b=document.createElement("button");b.className="tb "+k+(st===k?" on":"");b.innerHTML=sym;b.setAttribute("aria-label",lab);b.onclick=()=>{x.s=st===k?"":k;save();paint();if(navigator.vibrate)navigator.vibrate(15)};return b};
     const del=document.createElement("button");del.className="dl";del.textContent="×";del.setAttribute("aria-label","حذف");del.onclick=()=>{d.tasks.splice(j,1);save();paint()};
-    if(!isFutureDay)r.append(sp,mk("y",SUN,"انجام دادم"),mk("n",MOON,"ندادم"),del);else r.append(sp);L.appendChild(r);
+    r.append(sp,mk("y",SUN,"انجام دادم"),mk("n",MOON,"ندادم"),del);L.appendChild(r);
   });
   const sc=score(d);
   $("zp").style.width=(sc>0?sc/2:0)+"%";$("zn").style.width=(sc<0?-sc/2:0)+"%";
   $("tTxt").textContent=sc===null?"":"نمره‌ی امروز: "+fa(Math.abs(sc))+"٪"+(sc<0?" منفی":"");
   drawTrend($("tMini"),cur,90);
   summary(d);
+  setFutureDayControls();
 }
 function summary(d){
   const sc=score(d),c={y:0,n:0,"":0};d.tasks.forEach(x=>c[sOf(x)]++);
