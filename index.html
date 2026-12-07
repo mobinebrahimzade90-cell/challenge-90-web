@@ -335,7 +335,7 @@ button:focus-visible{box-shadow:0 0 0 2px var(--gold)}
 .rk.r2{padding:16px;background:linear-gradient(135deg,#d3dbe6,#8797ad);color:#101826;border-color:#d3dbe6}
 .rk.r3{padding:14px;background:linear-gradient(135deg,#e4985f,#9a4d24);color:#2a1004;border-color:#e4985f}
 .rk .dl{width:26px;height:26px;padding:0;border:0;background:transparent;color:inherit;font-size:1.1rem}
-\n</style>
+\n\n/* Future days: task planning only; all challenge tracking stays locked */\n#day.future-mode .dbody .card:not(#taskCard){display:none!important}\n#day.future-mode .dfoot{display:none!important}\n</style>
  
 <style id="c90-admin-visual-polish">
 /* Visual-only refinement for the admin day/session selectors and report cards */
@@ -671,7 +671,7 @@ button:focus-visible{box-shadow:0 0 0 2px var(--gold)}
       <textarea id="pray" placeholder="خدایا…"></textarea>
     </div>
 
-    <div class="card">
+    <div class="card" id="taskCard">
       <h3>کارهای روزانه</h3>
       <div class="row"><div><input type="text" id="newTask" placeholder="کار تازه…"></div><button class="p" id="addTask">افزودن</button></div>
       <div id="taskList"></div>
@@ -758,7 +758,7 @@ const N=90,C90_MIN_STANDARD_CLASS_SIZE=3;let KEY="challenge90.v1."+(localStorage
 const fa=n=>Number(n).toLocaleString("fa-IR",{useGrouping:false});
 const MONTHS=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
 const WEEK=["یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه","شنبه"];
-let S=load(),cur=0,t,firstR=true,cryptoKey=null,page=1,mainDirty=true;
+let S=load(),cur=0,t,firstR=true,cryptoKey=null,page=1,mainDirty=true,isFutureDay=false;
 
 /* ---------- تقویم شمسی (بدون وابستگی به مرورگر) ---------- */
 const div=(a,b)=>Math.trunc(a/b),mod=(a,b)=>a-Math.trunc(a/b)*b;
@@ -866,7 +866,7 @@ function render(){
     b.innerHTML="<b>"+fa(i)+"</b><small>"+fa(jd[1])+"/"+fa(jd[2])+"</small>";
     b.setAttribute("aria-label","روز "+fa(i));
     if(firstR){b.classList.add("in");b.style.setProperty("--i",i)}
-    b.onclick=()=>openDay(i);b.title=i>ti?"این روز هنوز باز نشده است":i<ti&&saved?"برای این روز اطلاعات ذخیره شده است":"برای ثبت اطلاعات باز کن";g.appendChild(b);
+    b.onclick=()=>openDay(i);b.title=i>ti?"برای برنامه‌ریزی کارهای روزانه باز کن":i<ti&&saved?"برای این روز اطلاعات ذخیره شده است":"برای ثبت اطلاعات باز کن";g.appendChild(b);
     if(d&&d.st==="clean")clean++;if(d&&d.st==="fail")fail++;
   }
   let k=Math.min(ti,N);if(k>0&&!(S.days[k]&&S.days[k].st))k--;
@@ -884,16 +884,17 @@ function render(){
 /* ---------- صفحه‌ی تمام‌صفحه‌ی روز ---------- */
 function openDay(i){
   const today=todayIdx();
-  if(i>today){toast("این روز هنوز باز نشده است.");return}
+  const futureDay=i>today;
   const existing=S.days[i];
   if(i<today&&dayHasSavedData(existing)){toast("برای این روز اطلاعات ذخیره شده است و امکان ویرایش ندارد.");return}
-  cur=i;const d=day(i);
-  $("dTitle").textContent="روز "+fa(i)+" — "+fmtJ(startJ()+i-1);
+  cur=i;const d=day(i);isFutureDay=futureDay;
+  $("day").classList.toggle("future-mode",futureDay);
+  $("dTitle").textContent=(futureDay?"برنامه‌ریزی روز ":"روز ")+fa(i)+" — "+fmtJ(startJ()+i-1);
   $("pray").value=d.pray;$("pos").value=d.pos;$("how").value=d.how;$("sec").value="";$("why").value=d.why;$("quote").textContent=POS[(i-1)%POS.length];
   $("day").classList.add("on");$("day").querySelector(".dbody").scrollTop=0;
   paint();vaultUI();
 }
-function closeDay(){cryptoKey=null;$("sec").value="";$("pw").value="";$("day").classList.remove("on");render()}
+function closeDay(){cryptoKey=null;isFutureDay=false;$("sec").value="";$("pw").value="";$("day").classList.remove("on","future-mode");render()}
 const CH=["تنهایی","بی‌حوصلگی","استرس","خستگی","شب‌بیداری","گوشی","وسوسه‌ی ناگهانی","محتوای تحریک‌کننده"];
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 function paint(){
@@ -908,7 +909,7 @@ function paint(){
     const sp=document.createElement("span");sp.textContent=x.t;
     const mk=(k,sym,lab)=>{const b=document.createElement("button");b.className="tb "+k+(st===k?" on":"");b.innerHTML=sym;b.setAttribute("aria-label",lab);b.onclick=()=>{x.s=st===k?"":k;save();paint();if(navigator.vibrate)navigator.vibrate(15)};return b};
     const del=document.createElement("button");del.className="dl";del.textContent="×";del.setAttribute("aria-label","حذف");del.onclick=()=>{d.tasks.splice(j,1);save();paint()};
-    r.append(sp,mk("y",SUN,"انجام دادم"),mk("n",MOON,"ندادم"),del);L.appendChild(r);
+    if(!isFutureDay)r.append(sp,mk("y",SUN,"انجام دادم"),mk("n",MOON,"ندادم"),del);else r.append(sp);L.appendChild(r);
   });
   const sc=score(d);
   $("zp").style.width=(sc>0?sc/2:0)+"%";$("zn").style.width=(sc<0?-sc/2:0)+"%";
