@@ -579,7 +579,11 @@ button:focus-visible{box-shadow:0 0 0 2px var(--gold)}
   </div>
 
   <div class="card rank-progress-card" id="c90RankProgress" aria-live="polite"></div>
-  
+  <div class="card" id="c90HypnosisWinnerCard" style="border:1px solid rgba(214,165,59,.42);background:linear-gradient(145deg,rgba(214,165,59,.12),var(--card));overflow:hidden">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="font-size:1.55rem">🏆</span><h3 style="margin:0;color:var(--gold)">برنده چالش خودهیپنوتیزمی</h3></div>
+    <div id="c90HypnosisWinnerBody" aria-live="polite"><div class="note">در حال دریافت رتبه‌بندی کلی چالش…</div></div>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:.88rem;line-height:1.9">چالش خودهیپنوتیزمی دوباره شروع شده؛ این بار با ۳۰ روز تازه برای ساختن یک عادت خوب. <b style="color:var(--gold)">برنده بعدی تویی!</b></div>
+  </div>
   <div class="card stats">
     <div><b id="sStreak">۰</b><span>رکورد پیاپی</span></div>
     <div><b id="sClean">۰</b><span>روز پاک</span></div>
@@ -804,8 +808,8 @@ const fmtJ=j=>{const[y,m,d]=d2j(j);return WEEK[mod(j+1,7)]+" "+fa(d)+" "+MONTHS[
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d)return d}catch(e){}return{start:"",days:{},vault:null}}
 function save(){mainDirty=true;try{localStorage.setItem(KEY,JSON.stringify(S));window.dispatchEvent(new CustomEvent("c90save",{detail:S}))}catch(e){}}
 window.C90_SET_START_DATE=function(value){if(!validStartIso(String(value)))throw new Error("تاریخ شروع معتبر نیست");S.start=String(value);save();if(page===1)render()};
-window.C90_LOAD_USER_STATE=function(uid,authoritativeStart){KEY="challenge90.v1."+String(uid);window.C90_LOCAL_STATE_EXISTED=!!localStorage.getItem(KEY);S=load();if(!S||typeof S!=="object")S={days:{},vault:null};if(!S.days||typeof S.days!=="object")S.days={};S.start=validStartIso(authoritativeStart)?authoritativeStart:(validStartIso(S.start)?S.start:C90_FIXED_START);save();ensureLv();render()};
-window.addEventListener("c90cloudupdate",e=>{const d=e.detail;if(!d||typeof d!=="object")return;if(JSON.stringify(S)===JSON.stringify(d))return;const authoritativeStart=S.start;S=d;S.start=authoritativeStart;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}if(page===2)hrender();else if(page===3)rrender();else render()});
+window.C90_LOAD_USER_STATE=function(uid,authoritativeStart){KEY="challenge90.v1."+String(uid);window.C90_LOCAL_STATE_EXISTED=!!localStorage.getItem(KEY);S=load();if(!S||typeof S!=="object")S={days:{},vault:null};if(!S.days||typeof S.days!=="object")S.days={};S.start=validStartIso(authoritativeStart)?authoritativeStart:(validStartIso(S.start)?S.start:C90_FIXED_START);resetHypCampaign();save();ensureLv();render()};
+window.addEventListener("c90cloudupdate",e=>{const d=e.detail;if(!d||typeof d!=="object")return;if(JSON.stringify(S)===JSON.stringify(d))return;const authoritativeStart=S.start;S=d;S.start=authoritativeStart;const migrated=resetHypCampaign();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}if(migrated)save();if(page===2)hrender();else if(page===3)rrender();else render()});
 function later(){clearTimeout(t);t=setTimeout(save,300)}
 window.C90_TOAST=m=>toast(m);
 function toast(m){const e=$("toast");e.textContent=m;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",4000)}
@@ -868,6 +872,7 @@ function applyTheme(){
 /* ---------- صفحه‌ی اصلی ---------- */
 function render(){
   mainDirty=false;
+  if(window.C90_LOAD_HYPNOSIS_WINNER)window.C90_LOAD_HYPNOSIS_WINNER().catch(()=>{});
   const ti=todayIdx(),j0=startJ(),g=$("grid");g.innerHTML="";
 
   let clean=0,fail=0,streak=0;
@@ -1075,7 +1080,7 @@ NAV.addEventListener("click",event=>{
   setPage(button.dataset.p);
 },true);
 
-const HN=20,HID=["hY","hM","hD"];
+const HN=30,HID=["hY","hM","hD"];
 function ensureHyp(){
  if(!S.hyp||typeof S.hyp!=="object")S.hyp={start:"",days:{},byDate:{}};
  if(!S.hyp.days||typeof S.hyp.days!=="object")S.hyp.days={};
@@ -1102,8 +1107,16 @@ function hday(i){return hypDay(i,true)}
 function reindexHypDays(){
  if(!S.hyp)return;
  const indexed={},parts=S.hyp.start.split("-").map(Number),startDay=g2d(parts[0],parts[1],parts[2]);
- for(let i=1;i<=20;i++){const key=isoOf(d2g(startDay+i-1));if(S.hyp.byDate&&S.hyp.byDate[key])indexed[i]=S.hyp.byDate[key]}
+ for(let i=1;i<=HN;i++){const key=isoOf(d2g(startDay+i-1));if(S.hyp.byDate&&S.hyp.byDate[key])indexed[i]=S.hyp.byDate[key]}
  S.hyp.days=indexed;
+}
+function resetHypCampaign(){
+ ensureHyp();
+ if(S.hyp.campaignVersion===2)return false;
+ S.hyp.start=isoOf(d2g(todayJ()));
+ S.hyp.campaignVersion=2;
+ reindexHypDays();
+ return true;
 }
 let hcur=0,SE=null,SE_END=0,SE_START=0,SE_WAKE_LOCK=null,SE_AUDIO=null;
 function unlockHypAudio(){
@@ -1132,7 +1145,7 @@ function playHypCompletionCue(){
 function hrender(){
   ensureHyp();const j0=hStartJ(),ti=todayJ()-j0+1,g=$("hx");g.innerHTML="";
   let done=0,streak=0,mins=0,rs=0,rc=0;
-  for(let r=0;r<4;r++){
+  for(let r=0;r<6;r++){
     const row=document.createElement("div");row.className="hr"+(r%2?" o":"");
     for(let c=0;c<5;c++){
       const i=r*5+c+1,d=hypDay(i,false),jd=d2j(j0+i-1),w=document.createElement("div"),b=document.createElement("button");
@@ -1146,13 +1159,13 @@ function hrender(){
   let k=Math.min(ti,HN);if(k>0&&!(S.hyp.days[k]&&S.hyp.days[k].st))k--;
   while(k>=1&&S.hyp.days[k]&&S.hyp.days[k].st==="done"){streak++;k--}
   $("hDone").textContent=fa(done);$("hStreak").textContent=fa(streak);$("hMins").textContent=fa(mins);$("hAvg").textContent=rc?fa(+(rs/rc).toFixed(1)):"—";
-  const jp=d2j(j0);setTrio(HID,jp[0],jp[1],jp[2]);$("hCap").textContent=fmtJ(j0);$("hEnd").textContent="روز ۲۰ ام: "+fmtJ(j0+HN-1);
-  $("tl2").textContent=ti>=1&&ti<=HN?"امروز روز "+fa(ti)+" از ۲۰ است":(ti<1?"شروع: "+fmtJ(j0):"چالش تمام شد");
+  const jp=d2j(j0);setTrio(HID,jp[0],jp[1],jp[2]);$("hCap").textContent=fmtJ(j0);$("hEnd").textContent="روز ۳۰ ام: "+fmtJ(j0+HN-1);
+  $("tl2").textContent=ti>=1&&ti<=HN?"امروز روز "+fa(ti)+" از ۳۰ است":(ti<1?"شروع: "+fmtJ(j0):"چالش تمام شد");
   let b="";
-  for(let i=1;i<=HN;i++){const d=S.hyp.days[i],x=(HN-i)*40+4;
-    if(d&&d.a)b+='<rect x="'+x+'" y="'+(60-d.a*11)+'" width="30" height="'+d.a*11+'" rx="3" style="fill:var(--gold)"/>';
-    else b+='<rect x="'+x+'" y="58" width="30" height="2" style="fill:var(--line)"/>';
-    if(d&&d.b)b+='<rect x="'+(x-2)+'" y="'+(60-d.b*11-1)+'" width="34" height="2" style="fill:var(--bad)"/>';
+  for(let i=1;i<=HN;i++){const d=S.hyp.days[i],x=(HN-i)*26+4;
+    if(d&&d.a)b+='<rect x="'+x+'" y="'+(60-d.a*11)+'" width="20" height="'+d.a*11+'" rx="3" style="fill:var(--gold)"/>';
+    else b+='<rect x="'+x+'" y="58" width="20" height="2" style="fill:var(--line)"/>';
+    if(d&&d.b)b+='<rect x="'+(x-2)+'" y="'+(60-d.b*11-1)+'" width="24" height="2" style="fill:var(--bad)"/>';
   }
   $("hTrend").innerHTML='<svg viewBox="0 0 800 64" preserveAspectRatio="none" style="width:100%;height:90px;display:block">'+b+'</svg>';
 }
@@ -1206,8 +1219,7 @@ function endSess(ok){
 window.C90_STOP_HYPN_TIMER=()=>{if(SE||$("sess").classList.contains("on")){endSess(false);return true}return false};
 function initHyp(){
   initName();
-  HID.forEach(id=>{const e=$(id);e.onfocus=()=>e.select();e.onkeydown=k=>{if(k.key==="Enter")e.blur()};
-    e.onchange=()=>{const v=readTrio(HID);if(!v){toast("تاریخ درست نیست");hrender();return}ensureHyp();S.hyp.start=isoOf(d2g(j2d(v.y,v.m,v.d)));reindexHypDays();save();hrender()}});
+  HID.forEach(id=>{const e=$(id);e.readOnly=true;e.setAttribute("aria-readonly","true");e.onfocus=()=>e.blur();e.onkeydown=k=>k.preventDefault()});
   $("hDuration").onchange=e=>{const v=Math.max(1,Math.min(180,Math.floor(Number(e.target.value)||5)));e.target.value=String(v);hday(hcur).min=v;save()};
   $("hSug").oninput=e=>{hday(hcur).sug=e.target.value;later()};
   $("hNote").oninput=e=>{hday(hcur).note=e.target.value;later()};
@@ -1234,11 +1246,10 @@ function calcScore(){
     if(d.tasks)d.tasks.forEach(x=>{const s=sOf(x);if(s==="y")ty++;else if(s==="n")tn++});
     writing+=c90TextFieldPoints(d.pray)+c90TextFieldPoints(d.pos)+c90TextFieldPoints(d.why)+c90TextFieldPoints(d.how)+(typeof d.sec==="string"&&d.sec.length>0?10:0);
   }
-  if(S.hyp&&S.hyp.days){
-    for(let i=1;i<=HN;i++){
-      const d=S.hyp.days[i];if(!d)continue;
-      if(d.st==="done")hypMinutes+=Math.max(0,Number(d.min)||0);
-    }
+  if(S.hyp){
+    ensureHyp();
+    const history=S.hyp.byDate&&typeof S.hyp.byDate==="object"?Object.values(S.hyp.byDate):Object.values(S.hyp.days||{});
+    history.forEach(d=>{if(d&&d.st==="done")hypMinutes+=Math.max(0,Number(d.min)||0)});
   }
   const fiveMinuteBlocks=Math.floor(hypMinutes/5);
   const hypnosis=fiveMinuteBlocks*60;
@@ -1266,6 +1277,13 @@ function c90CurrentPoints(){
  const bonus=currentProfile&&currentProfile.initial_days!=null?Number(currentProfile.initial_days)*10:0;
  return Math.max(0,base+bonus);
 }
+window.C90_RENDER_HYPNOSIS_WINNER=function(winner){
+ const body=$("c90HypnosisWinnerBody");if(!body)return;
+ if(!winner){body.innerHTML='<div class="note">هنوز جلسه‌ی امتیازدار ثبت نشده است؛ اولین برنده می‌تواند تو باشی.</div>';return}
+ const safe=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ body.innerHTML='<div style="display:flex;align-items:center;gap:12px"><div style="width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:rgba(214,165,59,.16);font-size:1.5rem">🥇</div><div style="min-width:0;flex:1"><b style="display:block;font-size:1.05rem">'+safe(winner.display_name||winner.username)+'</b><span class="note">'+safe(winner.class_name||"کلاس ثبت نشده")+'</span></div><b style="color:var(--gold);white-space:nowrap">'+Number(winner.hypnosis_points||0).toLocaleString("fa-IR")+' امتیاز</b></div><div class="note" style="margin-top:8px">مجموع تمرین تا این لحظه: '+Number(winner.total_minutes||0).toLocaleString("fa-IR")+' دقیقه · '+Number(winner.completed_sessions||0).toLocaleString("fa-IR")+' جلسه</div>';
+};
+window.addEventListener("c90hypnosiswinner",e=>window.C90_RENDER_HYPNOSIS_WINNER(e.detail||null));
 function c90RankIcon(level,size=54){
  const positions={bronze:"0% 0%",silver:"50% 0%",gold:"100% 0%",diamond:"0% 50%",champion:"50% 50%",legendary:"100% 50%",titan:"0% 100%"};
  const pos=positions[level.key]||"50% 100%";
@@ -2101,9 +2119,16 @@ async function enter(s){
  let rankRefreshTimer=null;
  const scheduleRankRefresh=()=>{
   clearTimeout(rankRefreshTimer);
-  rankRefreshTimer=setTimeout(()=>{if(session&&navigator.onLine&&document.visibilityState==="visible")window.C90_LOAD_RANKING().catch(()=>{})},1200);
+  rankRefreshTimer=setTimeout(()=>{if(session&&navigator.onLine&&document.visibilityState==="visible"){window.C90_LOAD_RANKING().catch(()=>{});window.C90_LOAD_HYPNOSIS_WINNER().catch(()=>{})}},1200);
  };
- window.C90_LOAD_RANKING=async()=>{
+ window.C90_LOAD_HYPNOSIS_WINNER=async()=>{
+  if(!session)return null;
+  const rows=await request("/rest/v1/rpc/c90_hypnosis_leaderboard",{method:"POST",headers:authHeaders(),body:"{}"});
+  const winner=Array.isArray(rows)&&rows.length?rows[0]:null;
+  window.dispatchEvent(new CustomEvent("c90hypnosiswinner",{detail:winner}));
+  return winner;
+ };
+window.C90_LOAD_RANKING=async()=>{
   const [classResult,individualResult]=await Promise.allSettled([
    request("/rest/v1/rpc/class_ranking",{method:"POST",headers:authHeaders(),body:"{}"}),
    request("/rest/v1/rpc/individual_ranking",{method:"POST",headers:authHeaders(),body:"{}"})
@@ -2142,7 +2167,7 @@ async function enter(s){
  }catch(rtError){window.C90_RT_ACTIVE=false;console.warn("Realtime subscription unavailable; using refresh fallback.",rtError)}
  clearInterval(window.C90_CLASS_RANK_TIMER);
  window.C90_CLASS_RANK_TIMER=setInterval(()=>{
-  if(session&&navigator.onLine&&document.visibilityState==="visible")window.C90_LOAD_RANKING().catch(()=>{});
+  if(session&&navigator.onLine&&document.visibilityState==="visible"){window.C90_LOAD_RANKING().catch(()=>{});window.C90_LOAD_HYPNOSIS_WINNER().catch(()=>{});}
  },120000);
  window.C90_RENDER_HEADER_ACCOUNT(session,profile);
  
