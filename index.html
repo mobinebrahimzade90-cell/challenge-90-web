@@ -1086,7 +1086,7 @@ function ensureHyp(){
  if(!S.hyp.days||typeof S.hyp.days!=="object")S.hyp.days={};
  if(!S.hyp.byDate||typeof S.hyp.byDate!=="object")S.hyp.byDate={};
  if(!validStartIso(S.hyp.start))S.hyp.start=isoOf(d2g(todayJ()));
- const legacyKeys=Object.keys(S.hyp.days).filter(k=>/^(?:[1-9]|1[0-9]|20)$/.test(k));
+ const legacyKeys=Object.keys(S.hyp.days).filter(k=>/^(?:[1-9]|[12][0-9]|30)$/.test(k));
  const [y,m,d]=S.hyp.start.split("-").map(Number),startDay=g2d(y,m,d);
  for(const key of legacyKeys){
   const dateKey=isoOf(d2g(startDay+Number(key)-1));
@@ -1113,7 +1113,7 @@ function reindexHypDays(){
 function resetHypCampaign(){
  ensureHyp();
  if(S.hyp.campaignVersion===2)return false;
- S.hyp.start=isoOf(d2g(todayJ()));
+ S.hyp.start="2026-12-14";
  S.hyp.campaignVersion=2;
  reindexHypDays();
  return true;
