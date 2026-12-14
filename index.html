@@ -896,6 +896,12 @@ function render(){
 function openDay(i){
   const today=todayIdx();
   const futureDay=i>today;
+  const isAmirDayTen=i===10&&String(window.C90_CURRENT_PROFILE&&window.C90_CURRENT_PROFILE.username||"").toLowerCase()==="amir20";
+  if(isAmirDayTen&&!S.amirDayTenReset){
+    S.days[10]={st:"",pray:"",how:"",tasks:[],sec:"",why:"",tr:[],pos:""};
+    S.amirDayTenReset=true;
+    save();
+  }
   const existing=S.days[i];
   if(i<today&&dayHasSavedData(existing)){toast("برای این روز اطلاعات ذخیره شده است و امکان ویرایش ندارد.");return}
   cur=i;const d=day(i);isFutureDay=futureDay;
