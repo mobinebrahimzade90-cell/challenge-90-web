@@ -901,10 +901,9 @@ function render(){
 function openDay(i){
   const today=todayIdx();
   const isAmirDayTen=i===10&&String(window.C90_CURRENT_PROFILE&&window.C90_CURRENT_PROFILE.username||"").toLowerCase()==="amir20";
-  // One additional, account-specific reopening: clear day 10 once, allow all fields,
-  // then the normal past/future-day restrictions apply again after this access is used.
-  const amirDayTenReopen=isAmirDayTen&&!S.amirDayTenReopenV2;
-  if(amirDayTenReopen){
+  // Keep the one-time full access available until Amir successfully saves day 10.
+  const amirDayTenReopen=isAmirDayTen&&!S.amirDayTenReopenV2Used;
+  if(amirDayTenReopen&&!S.amirDayTenReopenV2){
     S.days[10]={st:"",pray:"",how:"",tasks:[],sec:"",why:"",tr:[],pos:""};
     S.amirDayTenReset=true;
     S.amirDayTenReopenV2=true;
@@ -1000,6 +999,9 @@ $("okSave").onclick=async()=>{
   button.disabled=true;button.classList.add("is-saving");button.textContent="در حال ذخیره در فضای ابری…";
   try{
    await flushSec();
+   if(n===10&&String(window.C90_CURRENT_PROFILE&&window.C90_CURRENT_PROFILE.username||"").toLowerCase()==="amir20"&&S.amirDayTenReopenV2){
+    S.amirDayTenReopenV2Used=true;
+   }
    window.C90_SUPPRESS_AUTO_SYNC=true;
    try{save()}finally{window.C90_SUPPRESS_AUTO_SYNC=false}
    if(typeof window.C90_SYNC_CLOUD_NOW==="function")await window.C90_SYNC_CLOUD_NOW(S);
