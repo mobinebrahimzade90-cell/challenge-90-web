@@ -900,15 +900,19 @@ function render(){
 /* ---------- صفحه‌ی تمام‌صفحه‌ی روز ---------- */
 function openDay(i){
   const today=todayIdx();
-  const futureDay=i>today;
   const isAmirDayTen=i===10&&String(window.C90_CURRENT_PROFILE&&window.C90_CURRENT_PROFILE.username||"").toLowerCase()==="amir20";
-  if(isAmirDayTen&&!S.amirDayTenReset){
+  // One additional, account-specific reopening: clear day 10 once, allow all fields,
+  // then the normal past/future-day restrictions apply again after this access is used.
+  const amirDayTenReopen=isAmirDayTen&&!S.amirDayTenReopenV2;
+  if(amirDayTenReopen){
     S.days[10]={st:"",pray:"",how:"",tasks:[],sec:"",why:"",tr:[],pos:""};
     S.amirDayTenReset=true;
+    S.amirDayTenReopenV2=true;
     save();
   }
+  const futureDay=i>today&&!amirDayTenReopen;
   const existing=S.days[i];
-  if(i<today&&dayHasSavedData(existing)){toast("برای این روز اطلاعات ذخیره شده است و امکان ویرایش ندارد.");return}
+  if(i<today&&dayHasSavedData(existing)&&!amirDayTenReopen){toast("برای این روز اطلاعات ذخیره شده است و امکان ویرایش ندارد.");return}
   cur=i;const d=day(i);isFutureDay=futureDay;
   $("day").classList.toggle("future-mode",futureDay);
   $("dTitle").textContent=(futureDay?"برنامه‌ریزی روز ":"روز ")+fa(i)+" — "+fmtJ(startJ()+i-1);
